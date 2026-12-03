@@ -12,6 +12,15 @@ readReplicas:
 persistence:
   storageClass: ssd
 
+# Bitnami removed its versioned images from docker.io/bitnami in 2025; they live on (without
+# further updates) under docker.io/bitnamilegacy. Same image, pinned by digest. Long-term:
+# move off the Bitnami images (official postgres image or CloudNativePG).
+image:
+  registry: docker.io
+  repository: bitnamilegacy/postgresql
+  tag: 16.4.0-debian-12-r9
+  digest: sha256:75c5d322fd11bb10a0e4ddebf4ab312aa9ec2bbcf2b64986f7d87127483e2b14
+
 primary:
   nodeSelector:
     kubernetes.io/hostname: hp-elitedesk
@@ -27,11 +36,6 @@ primary:
       ephemeral-storage: 2Gi
 
   extraEnvVars:
-    - name: SYNAPSE_DB_PASSWORD
-      valueFrom:
-        secretKeyRef:
-          name: postgres-synapse
-          key: password
     - name: HOMEASSISTANT_DB_PASSWORD
       valueFrom:
         secretKeyRef:
@@ -40,29 +44,6 @@ primary:
 
   initdb:
     scripts:
-      01-synapse.sh: |
-        #!/bin/bash
-        set -e
-        psql -v ON_ERROR_STOP=1 --username postgres --dbname postgres <<-EOSQL
-          DO \$\$
-          BEGIN
-            IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'synapse') THEN
-              CREATE ROLE synapse LOGIN PASSWORD '$SYNAPSE_DB_PASSWORD';
-            ELSE
-              ALTER ROLE synapse PASSWORD '$SYNAPSE_DB_PASSWORD';
-            END IF;
-          END
-          \$\$;
-          SELECT 'CREATE DATABASE synapse
-            ENCODING ''UTF8''
-            LC_COLLATE = ''C''
-            LC_CTYPE = ''C''
-            TEMPLATE template0
-            OWNER synapse'
-          WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'synapse')\gexec
-          GRANT ALL PRIVILEGES ON DATABASE synapse TO synapse;
-        EOSQL
-
       02-homeassistant.sh: |
         #!/bin/bash
         set -e
@@ -84,18 +65,4 @@ primary:
             OWNER homeassistant'
           WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'homeassistant_db')\gexec
           GRANT ALL PRIVILEGES ON DATABASE homeassistant_db TO homeassistant;
-        EOSQL
-
-      03-mas.sh: |
-        #!/bin/bash
-        set -e
-        psql -v ON_ERROR_STOP=1 --username postgres --dbname postgres <<-EOSQL
-          SELECT 'CREATE DATABASE mas
-            ENCODING ''UTF8''
-            LC_COLLATE = ''C''
-            LC_CTYPE = ''C''
-            TEMPLATE template0
-            OWNER synapse'
-          WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'mas')\gexec
-          GRANT ALL PRIVILEGES ON DATABASE mas TO synapse;
         EOSQL
