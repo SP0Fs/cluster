@@ -38,7 +38,6 @@ The SP0Fs cluster is a self-hosted Kubernetes (k3s) cluster running on a mix of 
 │  │ pihole       │ akri         │                       │      │
 │  │ esphome      │             │                        │      │
 │  │ bezel        │             │                        │      │
-│  │ nanobot      │             │                        │      │
 │  └─────────────┴─────────────┴─────────────────────────┘      │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -87,7 +86,6 @@ External Network (192.168.178.0/24)
 | **Pi-hole** | pihole | DNS ad blocking, one per network (marc-pihole, chris-pihole) | pihole.leibold.tech (marc) |
 | **My Spotify** | your-spotify | Spotify statistics | spotify.spof.local |
 | **Bezel** | bezel | Digital signage | - |
-| **nanobot** | nanobot | AI assistant | Matrix channel |
 
 ## Data Flow
 

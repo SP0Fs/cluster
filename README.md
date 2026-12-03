@@ -23,8 +23,7 @@ cluster/
 │   ├── myspotify/      # Spotify tracker
 │   ├── pihole/         # DNS ad blocker
 │   ├── esphome/        # ESP device management
-│   ├── bezel/          # Digital signage
-│   └── nanobot/        # AI assistant
+│   └── bezel/          # Digital signage
 ├── infra/              # Infrastructure components
 │   ├── argo-cd/         # GitOps controller
 │   ├── ingress-nginx/  # Ingress controller
