@@ -18,7 +18,7 @@ apps/<app-name>/
 
 ### 2. Add Argo CD Application
 
-Create `infra/argo-cd/apps/<app-name>.yaml`:
+Create `applications/apps/<app-name>.yaml` (picked up by the root application):
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1

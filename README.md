@@ -48,7 +48,7 @@ cluster/
 
 - k3s cluster
 - kubectl configured
-- Argo CD installed (see `infra/argo-cd/`)
+- Argo CD installed by hand with Helm (see `infra/argo-cd/README.md`)
 
 ### Deploy an App
 
