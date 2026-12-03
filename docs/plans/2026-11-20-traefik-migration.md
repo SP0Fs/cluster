@@ -110,6 +110,65 @@ Test: browser with client cert works; `curl` without a cert fails the handshake;
 - Optionally move Traefik to nginx's old NodePorts. The router already points at 30080/30443, so this isn't needed.
 - The per-namespace `spof-cert` copies were only needed for nginx's `auth-tls-secret`. Delete them once nothing references them (they contain the CA **private key**, see below).
 - Update README.md / ARCHITECTURE.md / DESIGN.md / CONTRIBUTING.md mentions of nginx.
+  ARCHITECTURE.md also claims "Network Policies: default deny all", but no `NetworkPolicy`
+  exists anywhere in the repo. Correct that section, or make it true (Phase 5).
+
+### Phase 5: security hardening (after nginx is gone)
+With Traefik as the only front door, harden it and the cluster behind it. In priority order:
+
+#### 5.1 Network policies (highest value)
+Today every pod can reach every other pod (Postgres, MongoDB, MQTT, HA, the k3s API from inside).
+One compromised app is enough to reach all the others.
+- One namespace per commit, like Phase 3: `default-deny` (ingress) + explicit allows.
+- Typical allows: from the `traefik` namespace to the app port; app → its database; zigbee2mqtt / HA → mosquitto;
+  DNS egress to kube-dns; and the Prometheus/monitoring scrape, if there is one.
+- Start with ingress-only deny. Add egress deny later for the internet-facing apps (sparky-fitness, matrix, your-spotify).
+- Watch out for host-network pods (HA, OTBR, Matter). NetworkPolicy doesn't apply to them, so check every
+  consumer that talks to them before denying anything.
+- k3s ships a NetworkPolicy controller (kube-router) by default. Verify it is not disabled (`--disable-network-policy`).
+
+#### 5.2 CrowdSec in front of Traefik (attack stats + automatic IP bans)
+Gives the statistics and blocking a honeypot would, but based on **real** traffic to our services, plus
+the CrowdSec community blocklist. Components:
+- CrowdSec Helm chart (`crowdsecurity/crowdsec`): agent DaemonSet parses the Traefik pod logs
+  (collection `crowdsecurity/traefik`, plus `crowdsecurity/http-cve`, `crowdsecurity/base-http-scenarios`),
+  and the LAPI stores decisions. Enrol in the free CrowdSec console for dashboards (attacks by type/country/IP).
+- Bouncer: Traefik plugin `crowdsec-bouncer-traefik-plugin` as a Middleware in the `traefik` namespace,
+  added to the `web-defaults` chain so every Ingress gets it. Bouncer key in a SealedSecret.
+  Plugins are downloaded from plugins.traefik.io at startup. Either accept that outbound call or
+  load the plugin locally (`experimental.localPlugins`). Pin the plugin version either way.
+
+Prerequisites in `infra/traefik/values.yaml`:
+- **Real client IPs.** With `externalTrafficPolicy: Cluster` (the NodePort default), traffic forwarded to the
+  other node is SNATed, so CrowdSec would ban node IPs. Set `service.spec.externalTrafficPolicy: Local`.
+  The router forwards to a single node, so that node must always run a Traefik pod (it does, one per
+  `ingress=true` node). Check with the access log that the client IPs are public ones.
+- **Access log.** Today only 4xx/5xx are logged. That is enough for most scenarios, but crawl/scan
+  detection works better on all requests. Switch to `format: json` either way. Keep request headers dropped.
+- Allowlist the LAN (`192.168.178.0/23`) and the cluster CIDRs in CrowdSec, so we can't ban ourselves.
+- Limitation: requests without a client cert on mTLS hosts fail in the TLS handshake and never reach the
+  access log or the bouncer. CrowdSec mainly protects the hosts without mTLS (matrix, beszel, sparky-fitness
+  mobile API if it bypasses mTLS) and acts on IPs that were already banned elsewhere (community blocklist).
+- Open question: which ports does the router forward besides 80/443 (SSH, Matrix federation 8448, …)?
+  Anything that bypasses Traefik isn't covered by CrowdSec.
+
+#### 5.3 Dedicated mTLS CA
+See "Known differences / follow-ups" below. Do it right after Phase 4, when the `spof-cert` copies go away.
+
+#### 5.4 pi3 NFS backend (`ssd` StorageClass, 192.168.178.37)
+Not Traefik-related, but part of the same hardening pass. The node runs an EOL OS (Raspberry Pi OS bullseye),
+unattended-upgrades crashes on every run, and `/etc/exports` allows the whole LAN to mount `/ssd` as root
+(`no_root_squash`). It holds the HA, Zigbee2MQTT, Matter, OTBR, Pi-hole and Matrix data. Reflash (or move the
+storage off pi3), restrict the exports to the cluster nodes, and add SSD backups. Planned for the cluster migration.
+
+#### Decided against: honeypot
+A honeypot container was considered for attack statistics and IP blacklisting, and rejected:
+- The data would be internet background noise (Shodan/Censys/botnets), not attacks aimed at us.
+- Scanner IPs rotate through large pools, so banning the IPs a honeypot saw does little. The CrowdSec
+  community blocklist covers far more.
+- A honeypot is attack surface by design, and it would run on the same nodes as HA and the NFS-backed data.
+- mTLS already rejects most of what a honeypot would study, before HTTP.
+If one is ever wanted for curiosity: separate device on an isolated VLAN, never in this cluster.
 
 ## Known differences / follow-ups
 - **The mTLS CA is the k3s client CA** (`CN=k3s-client-ca@1734203794`), and its private key
