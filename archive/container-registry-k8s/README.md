@@ -30,3 +30,10 @@ docker pull registry.spof.local/image:tag
 ## Links
 
 - Registry: https://registry.spof.local
+
+## Archived (2026-12-03)
+
+Never deployed: the chart repository `https://helm.docker-registry.io` no longer exists (and chart
+version 2.10.2 isn't in the successor repo `https://twuni.github.io/docker-registry.helm` either),
+so the `registry` namespace stayed empty. No workload used a private registry.
+To revive it, start from the twuni chart (3.x) and a Traefik Ingress.

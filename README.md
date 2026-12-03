@@ -30,7 +30,6 @@ cluster/
 │   ├── ingress-nginx/  # Ingress controller
 │   ├── metallb/        # Load balancer
 │   ├── cert-manager/   # TLS certificates
-│   ├── container-registry/  # Private registry
 │   ├── sealed-secrets/       # Secret management
 │   ├── sealed-secrets-web/   # Sealed Secrets UI
 │   ├── akri/           # Resource discovery
@@ -71,4 +70,3 @@ kubectl apply -k apps/<app-name>/
 ## Links
 
 - Argo CD: https://argocd.spof.local
-- Registry: https://registry.spof.local

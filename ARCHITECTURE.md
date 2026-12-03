@@ -36,7 +36,7 @@ The SP0Fs cluster is a self-hosted Kubernetes (k3s) cluster running on a mix of 
 │  │ mosquitto    │ sealed-secrets                      │      │
 │  │ myspotify    │ trivy        │                       │      │
 │  │ pihole       │ akri         │                       │      │
-│  │ esphome      │ container-registry                   │      │
+│  │ esphome      │             │                        │      │
 │  │ bezel        │             │                        │      │
 │  │ nanobot      │             │                        │      │
 │  └─────────────┴─────────────┴─────────────────────────┘      │
