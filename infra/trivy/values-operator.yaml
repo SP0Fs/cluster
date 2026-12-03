@@ -1,0 +1,21 @@
+# Trivy Operator: scans every workload's images for CVEs, plus config audit,
+# RBAC assessment, exposed secrets and CIS compliance. Results are stored as
+# CRDs (VulnerabilityReport, ConfigAuditReport, ...), shown by the dashboard
+# (values-dashboard.yaml). Prometheus metrics stay on for a later Grafana.
+
+operator:
+  # 2 nodes with 4 cores each: don't run 10 scan jobs at once (chart default).
+  scanJobsConcurrentLimit: 2
+  # Scan jobs ask one in-cluster Trivy server (StatefulSet trivy-server, PVC on
+  # the default StorageClass) instead of each job downloading the CVE database.
+  builtInTrivyServer: true
+  # First scans of large images (HA, esphome) can exceed the 5m default.
+  scanJobTimeout: 10m
+
+# Measure after the first full scan and tighten.
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 1Gi

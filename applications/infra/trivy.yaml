@@ -6,13 +6,22 @@ metadata:
 spec:
   project: spof-cluster
   sources:
-    - chart: trivy
+    # Trivy Operator: continuous CVE / config / RBAC / secret scanning.
+    - chart: trivy-operator
       repoURL: https://aquasecurity.github.io/helm-charts
-      targetRevision: 0.22.0
+      targetRevision: 0.38.1
       helm:
-        releaseName: trivy
+        releaseName: trivy-operator
         valueFiles:
-          - $values/infra/trivy/values.yaml
+          - $values/infra/trivy/values-operator.yaml
+    # Web UI over the operator's reports (no Ingress, port-forward only).
+    - chart: trivy-operator-dashboard
+      repoURL: ghcr.io/raoulx24/charts
+      targetRevision: 1.9.0
+      helm:
+        releaseName: trivy-operator-dashboard
+        valueFiles:
+          - $values/infra/trivy/values-dashboard.yaml
     - repoURL: "https://github.com/SP0Fs/cluster.git"
       targetRevision: main
       ref: values

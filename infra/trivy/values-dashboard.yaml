@@ -1,0 +1,34 @@
+# trivy-operator-dashboard (github.com/raoulx24/trivy-operator-dashboard):
+# web UI over the Trivy Operator CRDs. Read-only RBAC (namespaces + Trivy reports).
+#
+# No Ingress: a CVE inventory is a map of what to attack, so it stays internal.
+#   kubectl -n trivy-system port-forward svc/trivy-operator-dashboard 8900:8900
+#   → http://localhost:8900
+
+ingress:
+  enabled: false
+
+image:
+  pullPolicy: IfNotPresent
+
+# No outbound calls to GitHub to check for new versions.
+gitHub:
+  serverCheckForUpdates: false
+
+# History (trends over time) in a valkey sidecar; the chart default PVC is Azure-specific.
+history:
+  enabled: true
+  distributedCache:
+    sidecar:
+      enabled: true
+      pvc:
+        storageClassName: local-path
+        accessModes: ReadWriteOnce
+        size: 1Gi
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
