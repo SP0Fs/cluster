@@ -36,10 +36,6 @@ spec:
       services:
         - name: ingress-nginx-controller
           port: 443
-    - match: HostSNI(`matrix.leibold.tech`)
-      services:
-        - name: ingress-nginx-controller
-          port: 443
     - match: HostSNI(`otbr.leibold.tech`)
       services:
         - name: ingress-nginx-controller

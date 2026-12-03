@@ -29,8 +29,8 @@ The SP0Fs cluster is a self-hosted Kubernetes (k3s) cluster running on a mix of 
 │  │   APPS      │   INFRA      │   SYSTEM               │      │
 │  ├─────────────┼─────────────┼─────────────────────────┤      │
 │  │ homeassistant│ metallb     │ kube-system            │      │
-│  │ matrix       │ ingress-nginx│ argo-cd                │      │
-│  │ postgres     │ cert-manager│ kube-node-lease        │      │
+│  │ postgres     │ ingress-nginx│ argo-cd                │      │
+│  │              │ cert-manager│ kube-node-lease        │      │
 │  │ mongodb      │ argo-cd     │                        │      │
 │  │ zigbee2mqtt │ nfs-provisioner                      │      │
 │  │ mosquitto    │ sealed-secrets                      │      │
@@ -53,7 +53,6 @@ External Network (192.168.178.0/24)
         ├── Ingress-NGINX ──── HTTP/HTTPS routing
         │       │
         │       ├── homeassistant.spof.local
-        │       ├── matrix.spof.local
         │       ├── pihole.spof.local
         │       └── ...
         │
@@ -80,8 +79,6 @@ External Network (192.168.178.0/24)
 | App | Namespace | Purpose | External Access |
 |-----|-----------|---------|-----------------|
 | **Home Assistant** | homeassistant | Home automation hub | homeassistant.spof.local |
-| **Matrix** | matrix | E2E encrypted messaging | matrix.spof.local |
-| **Element** | matrix | Matrix web client | element.spof.local |
 | **PostgreSQL** | postgres | Relational database | Internal only |
 | **MongoDB** | mongodb | Document database | Internal only |
 | **Zigbee2MQTT** | zigbee2mqtt | Zigbee bridge | zigbee2mqtt.spof.local |
@@ -106,13 +103,6 @@ User → DNS (Pi-hole) → External IP → Metallb → Ingress-NGINX → Service
 Zigbee Device → Zigbee Coordinator → zigbee2mqtt → Mosquitto (MQTT)
                                                        ↓
                                               Home Assistant → User
-```
-
-### Messaging
-```
-User (Element) → Matrix Protocol → Synapse → nanobot
-                                          ↓
-                                   LLM Provider
 ```
 
 ## Storage

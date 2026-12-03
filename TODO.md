@@ -2,10 +2,6 @@
 
 ## High Priority
 
-- [ ] Complete ESS migration - sync ArgoCD and verify deployment
-- [ ] Add DNS records for ESS (account.matrix.leibold.tech, admin.matrix.leibold.tech)
-- [ ] Create admin user in MAS after deployment
-- [ ] Test Element X login with OIDC
 - [ ] Fix kubectl RBAC for nanobot service account
 - [ ] Verify all apps sync correctly in Argo CD
 - [ ] Test disaster recovery (restore from Git)
@@ -20,14 +16,6 @@
 - [ ] Fix image pull: `yooooomi/your_spotify_server` and `yooooomi/your_spotify_client` are on docker.io and subject to rate limiting. Consider mirroring to the internal registry or GHCR.
 
 ## Medium Priority
-
-### Matrix / ESS
-
-- [ ] Verify Synapse data integrity after migration
-- [ ] Configure email verification in MAS (optional)
-- [ ] Test Element Web login as fallback
-- [ ] Enable Matrix RTC for voice/video calls
-- [ ] Clean up old matrix deployment files after successful migration
 
 ### openclaw
 - [ ] Set up monitoring stack (Prometheus + Grafana)

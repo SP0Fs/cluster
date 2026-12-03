@@ -16,7 +16,6 @@ cluster/
 ├── CONTRIBUTING.md     # Contribution guidelines
 ├── apps/               # Application workloads
 │   ├── homeassistant/  # Home automation
-│   ├── matrix/         # Messaging server
 │   ├── postgres/       # PostgreSQL database
 │   ├── mongodb/        # MongoDB database
 │   ├── zigbee2mqtt/    # Zigbee bridge

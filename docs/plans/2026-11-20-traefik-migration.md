@@ -64,13 +64,15 @@ curl -sv --resolve home.leibold.tech:30080:192.168.178.99 http://home.leibold.te
 
 ### Phase 3: migrate one app per commit
 Suggested order, lowest risk first:
-1. `matrix` (no mTLS: checks basic routing and cert reuse)
+1. `beszel` (Helm values, no mTLS: checks basic routing and cert reuse)
 2. `esphome`, `zigbee2mqtt`, `openthread`, `pihole` (plain mTLS)
-3. `beszel` (Helm values, no mTLS), `sealed-secrets-web` (Helm values + mTLS)
+3. `sealed-secrets-web` (Helm values + mTLS)
 4. `sparky-fitness` (timeouts / body size)
 5. `your-spotify` (path rewrite)
 6. `homeassistant` (long-lived websockets; Ingress change only, the HA pod is not restarted)
 7. `argocd` (HTTPS backend; do this last, it's how we fix things if something breaks)
+
+(`matrix` was archived on 2026-12-03 and is no longer part of the migration.)
 
 Per app:
 - `ingressClassName: nginx` → `traefik` (Helm charts: `className` / `ingressClassName` value)
@@ -122,7 +124,7 @@ One compromised app is enough to reach all the others.
 - One namespace per commit, like Phase 3: `default-deny` (ingress) + explicit allows.
 - Typical allows: from the `traefik` namespace to the app port; app → its database; zigbee2mqtt / HA → mosquitto;
   DNS egress to kube-dns; and the Prometheus/monitoring scrape, if there is one.
-- Start with ingress-only deny. Add egress deny later for the internet-facing apps (sparky-fitness, matrix, your-spotify).
+- Start with ingress-only deny. Add egress deny later for the internet-facing apps (sparky-fitness, your-spotify).
 - Watch out for host-network pods (HA, OTBR, Matter). NetworkPolicy doesn't apply to them, so check every
   consumer that talks to them before denying anything.
 - k3s ships a NetworkPolicy controller (kube-router) by default. Verify it is not disabled (`--disable-network-policy`).
@@ -147,9 +149,9 @@ Prerequisites in `infra/traefik/values.yaml`:
   detection works better on all requests. Switch to `format: json` either way. Keep request headers dropped.
 - Allowlist the LAN (`192.168.178.0/23`) and the cluster CIDRs in CrowdSec, so we can't ban ourselves.
 - Limitation: requests without a client cert on mTLS hosts fail in the TLS handshake and never reach the
-  access log or the bouncer. CrowdSec mainly protects the hosts without mTLS (matrix, beszel, sparky-fitness
+  access log or the bouncer. CrowdSec mainly protects the hosts without mTLS (beszel, sparky-fitness
   mobile API if it bypasses mTLS) and acts on IPs that were already banned elsewhere (community blocklist).
-- Open question: which ports does the router forward besides 80/443 (SSH, Matrix federation 8448, …)?
+- Open question: which ports does the router forward besides 80/443 (SSH, the old Matrix federation port 8448, …)?
   Anything that bypasses Traefik isn't covered by CrowdSec.
 
 #### 5.3 Dedicated mTLS CA
@@ -158,7 +160,7 @@ See "Known differences / follow-ups" below. Do it right after Phase 4, when the 
 #### 5.4 pi3 NFS backend (`ssd` StorageClass, 192.168.178.37)
 Not Traefik-related, but part of the same hardening pass. The node runs an EOL OS (Raspberry Pi OS bullseye),
 unattended-upgrades crashes on every run, and `/etc/exports` allows the whole LAN to mount `/ssd` as root
-(`no_root_squash`). It holds the HA, Zigbee2MQTT, Matter, OTBR, Pi-hole and Matrix data. Reflash (or move the
+(`no_root_squash`). It holds the HA, Zigbee2MQTT, Matter, OTBR and Pi-hole data. Reflash (or move the
 storage off pi3), restrict the exports to the cluster nodes, and add SSD backups. Planned for the cluster migration.
 
 #### Decided against: honeypot
