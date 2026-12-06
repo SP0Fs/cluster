@@ -14,6 +14,13 @@
   (credentials must come from your Spotify developer app at https://developer.spotify.com)
 - [ ] Fix image pull: `yooooomi/your_spotify_server` and `yooooomi/your_spotify_client` are on docker.io and subject to rate limiting. Consider mirroring to GHCR (the internal registry was archived on 2026-12-03).
 
+## Cluster migration
+
+- [ ] Move the shared Postgres from the Bitnami chart (bitnamilegacy images, no updates) to
+  CloudNativePG: declarative roles (`spec.managed.roles`) and `Database` CRDs replace the
+  manual psql steps for app databases (homeassistant, paperless). Migrate data via
+  `pg_dumpall` or CNPG's `bootstrap.initdb.import`.
+
 ## Medium Priority
 
 ### Operations
@@ -44,4 +51,4 @@
 
 ---
 
-*Last updated: 2026-12-03*
+*Last updated: 2026-12-06*

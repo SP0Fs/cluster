@@ -12,7 +12,7 @@ spec:
       - selector: {}
         http01:
           ingress:
-            class: nginx
+            ingressClassName: traefik
             podTemplate:
               spec:
                 nodeSelector:
@@ -33,7 +33,7 @@ spec:
       - selector: {}
         http01:
           ingress:
-            class: nginx
+            ingressClassName: traefik
             podTemplate:
               spec:
                 nodeSelector:
