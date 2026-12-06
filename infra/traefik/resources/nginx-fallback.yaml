@@ -6,7 +6,8 @@
 #          Remove a host's route in the same commit that moves its Ingress to
 #          ingressClassName: traefik (TCP routers win over HTTP routers on a match).
 #  - :80   lowest-priority catch-all -> nginx (http->https redirects, and
-#          ACME HTTP-01 challenges for ingresses still on the nginx class).
+#          requests for hosts still on nginx; ACME HTTP-01 challenges are
+#          Traefik-class Ingresses since 2026-12-06 and never reach nginx).
 #
 # Lives in the ingress-nginx namespace so the routes can reference the nginx
 # Service without enabling cross-namespace references. Delete this file when

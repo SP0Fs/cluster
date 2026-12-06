@@ -48,7 +48,7 @@ curl -sv --resolve home.leibold.tech:30080:192.168.178.99 http://home.leibold.te
 
 ### Phase 2: switch the front door (user, on the router)
 1. Change port forwarding on the router: 80 → `<node>:30080`, 443 → `<node>:30443`.
-2. **In the same step**, switch cert-manager's HTTP-01 solver to Traefik
+2. **In the same step**, switch cert-manager's HTTP-01 solver to Traefik (done 2026-12-06)
    (`infra/cert-manager/resources/issuer.yaml`, both issuers):
    ```yaml
    http01:
