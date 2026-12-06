@@ -74,17 +74,29 @@ spec:
             httpGet:
               path: /
               port: http
+              # Django only accepts the PAPERLESS_URL host; the pod IP gets a 400.
+              httpHeaders:
+                - name: Host
+                  value: paperless.leibold.tech
             periodSeconds: 10
             failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /
               port: http
+              # Django only accepts the PAPERLESS_URL host; the pod IP gets a 400.
+              httpHeaders:
+                - name: Host
+                  value: paperless.leibold.tech
             periodSeconds: 15
           livenessProbe:
             httpGet:
               path: /
               port: http
+              # Django only accepts the PAPERLESS_URL host; the pod IP gets a 400.
+              httpHeaders:
+                - name: Host
+                  value: paperless.leibold.tech
             periodSeconds: 30
             timeoutSeconds: 5
             failureThreshold: 5
