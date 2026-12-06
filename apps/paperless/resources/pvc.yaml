@@ -1,0 +1,56 @@
+# data: search index, ML classifier, logs -> hp-elitedesk local disk (fast, and the
+#       Whoosh index doesn't like NFS locking). Rebuildable from the DB + media.
+# files: the documents themselves (media), the consume inbox and exports -> NFS (ssd),
+#        via subPaths. NOTE: the ssd class is pi3 (see pi3 NFS migration notes).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: paperless-data
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: paperless
+    name: paperless-data
+  hostPath:
+    path: /mnt/paperless-data
+    type: DirectoryOrCreate
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - hp-elitedesk
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: paperless-data
+  namespace: paperless
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: ""
+  volumeName: paperless-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: paperless-files
+  namespace: paperless
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: ssd
