@@ -5,9 +5,9 @@
 #  - :443  SNI passthrough per host -> nginx terminates TLS + mTLS as before.
 #          Remove a host's route in the same commit that moves its Ingress to
 #          ingressClassName: traefik (TCP routers win over HTTP routers on a match).
-#  - :80   lowest-priority catch-all -> nginx (http->https redirects, and
-#          requests for hosts still on nginx; ACME HTTP-01 challenges are
-#          Traefik-class Ingresses since 2026-12-06 and never reach nginx).
+#  - :80   not routed to nginx anymore: Traefik redirects all plain HTTP to https
+#          itself (http-redirect.yaml); ACME HTTP-01 challenges are Traefik-class
+#          Ingresses since 2026-12-06.
 #
 # Lives in the ingress-nginx namespace so the routes can reference the nginx
 # Service without enabling cross-namespace references. Delete this file when
@@ -63,19 +63,3 @@ spec:
           port: 443
   tls:
     passthrough: true
----
-apiVersion: traefik.io/v1alpha1
-kind: IngressRoute
-metadata:
-  name: nginx-fallback-http
-  namespace: ingress-nginx
-spec:
-  entryPoints:
-    - web
-  routes:
-    - match: PathPrefix(`/`)
-      priority: 1
-      kind: Rule
-      services:
-        - name: ingress-nginx-controller
-          port: 80
