@@ -13,7 +13,7 @@ Document management with OCR: scans/PDFs in, searchable archive out.
 |---|---|
 | `deployment.yaml` | Paperless (web UI, Celery worker, consumer, scheduler in one container), pinned to hp-elitedesk |
 | `redis.yaml` | Valkey broker for the task queue, no persistence; NetworkPolicy lets only Paperless in |
-| `pvc.yaml` | `paperless-data` (hostPath `/mnt/paperless-data` on hp-elitedesk: index, classifier, logs) and `paperless-files` (NFS `ssd`: `media/`, `consume/`, `export/` subPaths) |
+| `pvc.yaml` | `paperless-data` (hostPath `/mnt/paperless-data` on hp-elitedesk: index, classifier, logs) and `paperless-nfs` (static PV, pi3 `/ssd/paperless` over **NFSv4**: `media/`, `consume/`, `export/` subPaths; v3 locking is broken, see pvc.yaml) |
 | `ingress.yaml` | Traefik, mTLS + `web-defaults` (http→https redirect, security headers) |
 | `secrets.yaml` | SealedSecret `paperless`: `db-password`, `secret-key` |
 

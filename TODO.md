@@ -20,6 +20,10 @@
   CloudNativePG: declarative roles (`spec.managed.roles`) and `Database` CRDs replace the
   manual psql steps for app databases (homeassistant, paperless). Migrate data via
   `pg_dumpall` or CNPG's `bootstrap.initdb.import`.
+- [ ] NFS: the `ssd` provisioner mounts NFSv3, but file locking is broken (no `rpc.statd` on
+  the nodes or on pi3: `[Errno 37] No locks available`). Paperless already uses a static
+  NFSv4 PV. On the new storage, serve NFSv4 only (pi3 exports `/ssd` with `fsid=0`, so v4
+  paths drop the `/ssd` prefix) and give the provisioner `mountOptions: [nfsvers=4]`.
 
 ## Medium Priority
 

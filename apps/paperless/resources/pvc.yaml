@@ -1,7 +1,12 @@
 # data: search index, ML classifier, logs -> hp-elitedesk local disk (fast, and the
 #       Whoosh index doesn't like NFS locking). Rebuildable from the DB + media.
-# files: the documents themselves (media), the consume inbox and exports -> NFS (ssd),
-#        via subPaths. NOTE: the ssd class is pi3 (see pi3 NFS migration notes).
+# nfs: the documents themselves (media), the consume inbox and exports -> pi3 NFS,
+#      via subPaths. Static PV over NFSv4, NOT the ssd StorageClass: the provisioner
+#      mounts NFSv3, whose locking needs rpc.statd on node and server (neither runs),
+#      and Paperless locks media/media.lock for every document ("[Errno 37] No locks
+#      available"). NFSv4 locks in-protocol. pi3 exports /ssd as the v4 pseudo-root
+#      (fsid=0), so /ssd/paperless is "/paperless" here. The directory must exist on
+#      pi3 (sudo mkdir /ssd/paperless) or the pod can't mount it.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -43,9 +48,30 @@ spec:
   volumeName: paperless-data
 ---
 apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: paperless-nfs
+spec:
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: paperless
+    name: paperless-nfs
+  mountOptions:
+    - nfsvers=4
+    - hard
+  nfs:
+    server: 192.168.178.37
+    path: /paperless
+---
+apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: paperless-files
+  name: paperless-nfs
   namespace: paperless
 spec:
   accessModes:
@@ -53,4 +79,5 @@ spec:
   resources:
     requests:
       storage: 20Gi
-  storageClassName: ssd
+  storageClassName: ""
+  volumeName: paperless-nfs

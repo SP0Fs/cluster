@@ -125,7 +125,7 @@ spec:
             claimName: paperless-data
         - name: files
           persistentVolumeClaim:
-            claimName: paperless-files
+            claimName: paperless-nfs
 ---
 apiVersion: v1
 kind: Service
