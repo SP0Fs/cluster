@@ -18,6 +18,10 @@ spec:
       labels:
         app.kubernetes.io/name: paperless
     spec:
+      # No legacy service-link env vars: the Service "paperless" would inject
+      # PAPERLESS_PORT=tcp://<ip>:80, which Paperless reads as its own port setting
+      # (granian then refuses to start).
+      enableServiceLinks: false
       # data volume is a hostPath PV on hp-elitedesk (pvc.yaml).
       nodeSelector:
         kubernetes.io/hostname: hp-elitedesk
