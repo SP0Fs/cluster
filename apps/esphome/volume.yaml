@@ -1,12 +1,40 @@
+# Static PV over NFSv4, NOT the ssd StorageClass: the provisioner mounts NFSv3, whose
+# locking needs rpc.statd on node and server (neither runs), and the ESPHome device
+# builder flocks /config/.device-builder.json.lock at startup ("[Errno 37] No locks
+# available" -> crash loop). NFSv4 locks in-protocol. pi3 exports /ssd as the v4
+# pseudo-root (fsid=0), so /ssd/esphome is "/esphome" here. The directory must exist
+# on pi3 or the pod can't mount it. Same pattern as apps/paperless.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: esphome-nfs
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: homeassistant
+    name: esphome-nfs
+  mountOptions:
+    - nfsvers=4
+    - hard
+  nfs:
+    server: 192.168.178.37
+    path: /esphome
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: esphome-pvc
+  name: esphome-nfs
   namespace: homeassistant
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 200m
-  storageClassName: ssd
+      storage: 1Gi
+  storageClassName: ""
+  volumeName: esphome-nfs
