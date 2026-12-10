@@ -32,10 +32,19 @@ spec:
           env:
             - name: TZ
               value: "Europe/Berlin"
-          # volumeMounts:
-          #   - mountPath: /config
-          #     name: config
-      # volumes:
-      #   - name: config
-      #     persistentVolumeClaim:
-      #       claimName: esphome-pvc
+            # Build cache (~500 MB per device, rebuilt on demand) stays off NFS;
+            # only device YAMLs, secrets.yaml and dashboard state live on the PV.
+            - name: ESPHOME_DATA_DIR
+              value: /cache
+          volumeMounts:
+            - mountPath: /config
+              name: config
+            - mountPath: /cache
+              name: cache
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: esphome-pvc
+        - name: cache
+          emptyDir:
+            sizeLimit: 4Gi
