@@ -16,6 +16,11 @@ spec:
       labels:
         app.kubernetes.io/name: esphome
     spec:
+      # hostNetwork binds :6052 on the node; c-nuc7 runs a Docker esphome container
+      # that already holds that port (crash loop "address already in use").
+      # Same node as Home Assistant.
+      nodeSelector:
+        kubernetes.io/hostname: hp-elitedesk
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       containers:
