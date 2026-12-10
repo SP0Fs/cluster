@@ -44,7 +44,7 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: esphome-pvc
+            claimName: esphome-nfs
         - name: cache
           emptyDir:
             sizeLimit: 4Gi
