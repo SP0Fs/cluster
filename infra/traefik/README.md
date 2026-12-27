@@ -12,12 +12,12 @@ infra/traefik/
     ├── tls-options.yaml         # TLSOptions "default" (TLS>=1.2, sniStrict) + "mtls" (client cert)
     ├── secret.yaml              # SealedSecret "spof-ca" (CA cert for mtls)
     ├── middlewares.yaml         # web-defaults chain: redirect-https + security-headers
-    └── nginx-fallback.yaml      # TEMPORARY: pass not-yet-migrated hosts through to ingress-nginx
+    └── http-redirect.yaml       # :80 catch-all, redirects to https
 ```
 
 ## Exposure
 
-- NodePort `30080` (HTTP) / `30443` (HTTPS) on nodes labelled `ingress=true`, 2 replicas, one per node.
+- NodePort `30080` (HTTP) / `30443` (HTTPS) on nodes in zone `marc`, one pod per node (1 replica until hp has joined).
 - IngressClass `traefik` (not the default).
 
 ## Using it from an Ingress

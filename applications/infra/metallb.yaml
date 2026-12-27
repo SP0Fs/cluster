@@ -14,10 +14,10 @@ spec:
         valueFiles:
           - $values/infra/metallb/values.yaml
     - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: main
+      targetRevision: migration/nixos-cluster
       ref: values
     - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: main
+      targetRevision: migration/nixos-cluster
       path: infra/metallb/resources
   destination:
     server: "https://kubernetes.default.svc"
