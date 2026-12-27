@@ -1,0 +1,67 @@
+# TEMPORARY: creates the volumes (and nothing else) of all apps, so the data can be
+# copied before the apps start. Each app adopts its PVCs when it is activated.
+# Once all apps are active, remove this file: it has no finalizer and never prunes,
+# so the volumes stay.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: migration-volumes
+  namespace: argo-cd
+spec:
+  project: spof-cluster
+  sources:
+    - repoURL: "https://github.com/SP0Fs/cluster.git"
+      targetRevision: migration/nixos-cluster
+      path: migration/volumes
+    - repoURL: "https://github.com/SP0Fs/cluster.git"
+      targetRevision: migration/nixos-cluster
+      path: apps/homeassistant
+      directory:
+        include: "volume.yaml"
+    - repoURL: "https://github.com/SP0Fs/cluster.git"
+      targetRevision: migration/nixos-cluster
+      path: apps/esphome
+      directory:
+        include: "volume.yaml"
+    - repoURL: "https://github.com/SP0Fs/cluster.git"
+      targetRevision: migration/nixos-cluster
+      path: apps/matter/resources
+      directory:
+        include: "{pvc.yaml,pvc-updates.yaml}"
+    - repoURL: "https://github.com/SP0Fs/cluster.git"
+      targetRevision: migration/nixos-cluster
+      path: apps/openthread/resources
+      directory:
+        include: "pvc.yaml"
+    - repoURL: "https://github.com/SP0Fs/cluster.git"
+      targetRevision: migration/nixos-cluster
+      path: apps/zigbee2mqtt/resources
+      directory:
+        include: "pvc.yaml"
+    - repoURL: "https://github.com/SP0Fs/cluster.git"
+      targetRevision: migration/nixos-cluster
+      path: apps/mongodb/resources
+      directory:
+        include: "volume.yaml"
+    - repoURL: "https://github.com/SP0Fs/cluster.git"
+      targetRevision: migration/nixos-cluster
+      path: apps/sparky-fitness/resources
+      directory:
+        include: "{pvc.yaml,pvc-db.yaml}"
+    - repoURL: "https://github.com/SP0Fs/cluster.git"
+      targetRevision: migration/nixos-cluster
+      path: apps/paperless/resources
+      directory:
+        include: "pvc.yaml"
+    - repoURL: "https://github.com/SP0Fs/cluster.git"
+      targetRevision: migration/nixos-cluster
+      path: apps/pihole/resources
+      directory:
+        include: "pvc.yaml"
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: argo-cd
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
