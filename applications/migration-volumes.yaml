@@ -1,5 +1,6 @@
 # TEMPORARY: creates the volumes (and nothing else) of all apps, so the data can be
-# copied before the apps start. Each app adopts its PVCs when it is activated.
+# copied before the apps start. When an app is activated, remove its source
+# here (nothing is pruned), otherwise two Applications fight over its PVCs.
 # Once all apps are active, remove this file: it has no finalizer and never prunes,
 # so the volumes stay.
 apiVersion: argoproj.io/v1alpha1
@@ -43,16 +44,6 @@ spec:
       path: apps/mongodb/resources
       directory:
         include: "volume.yaml"
-    - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: migration/nixos-cluster
-      path: apps/sparky-fitness/resources
-      directory:
-        include: "{pvc.yaml,pvc-db.yaml}"
-    - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: migration/nixos-cluster
-      path: apps/paperless/resources
-      directory:
-        include: "pvc.yaml"
     - repoURL: "https://github.com/SP0Fs/cluster.git"
       targetRevision: migration/nixos-cluster
       path: apps/pihole/resources

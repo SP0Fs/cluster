@@ -9,3 +9,5 @@ $n exec migration-copy -- sh -c "[ ! -e $t ] && mkdir -p $t" </dev/null || { ech
 s=$SECONDS; kubectl --context default -n $ns exec $src -c $c -- sh -c "$cmd" </dev/null | $n exec -i migration-copy -- tar xpf - -C $t; e=${PIPESTATUS[*]}
 echo "$1: exit=$e $((SECONDS-s))s"
 $n exec migration-copy -- sh -c "pg_verifybackup $t 2>&1 | tail -3; chown -R $own $(dirname $t); chown $own $t; chmod 700 $t; du -sh $t" </dev/null
+# Bitnami only: without this marker the image reruns the initdb scripts on existing data and crashes.
+if [ $1 = shared ]; then $n exec migration-copy -- sh -c "touch $(dirname $t)/.user_scripts_initialized; chown $own $(dirname $t)/.user_scripts_initialized" </dev/null; fi
