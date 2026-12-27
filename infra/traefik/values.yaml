@@ -49,8 +49,9 @@ providers:
     safeNaming: true
   kubernetesIngress:
     enabled: true
+    # The node has no ExternalIP to publish; the address is set in additionalArguments.
     publishedService:
-      enabled: true
+      enabled: false
 
 ports:
   web:
@@ -127,3 +128,7 @@ global:
   # nginx, PHP or Python/WSGI read those as the real header, so clients could
   # spoof X-Forwarded-* or X-Forwarded-Tls-Client-Cert otherwise.
   aliasHeadersStrategy: delete
+
+additionalArguments:
+  # Address shown in the Ingress status; without it Argo CD reports every Ingress as Progressing.
+  - "--providers.kubernetesingress.ingressendpoint.ip=192.168.178.98"
