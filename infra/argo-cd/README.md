@@ -23,3 +23,19 @@ Then update the chart version in the table above. Keep `values.yaml` in sync wit
 (Argo CD v2.10.1). It was not applied by anything. The remaining objects of that release
 (`argo-cd-argocd-application-controller` StatefulSet, `argo-cd-argocd-redis` Deployment/Service)
 are leftovers and can be deleted.
+
+## New cluster (branch `migration/nixos-cluster`)
+
+Bootstrap, always with an explicit context (`default` is the old cluster):
+
+```sh
+helm --kube-context fujitsu -n argo-cd upgrade --install argocd argo/argo-cd \
+  --version 10.2.2 --create-namespace -f infra/argo-cd/values.yaml
+kubectl --context fujitsu apply -f infra/argo-cd/project.yaml
+kubectl --context fujitsu apply -f applications/root-application.yaml   # after the branch is pushed
+```
+
+UI: `kubectl --context fujitsu -n argo-cd port-forward svc/argocd-server 8443:443`
+
+Before an app that owns data, a USB device or a fixed IP is activated here, it has
+to be stopped on the old cluster (both clusters share one LAN).

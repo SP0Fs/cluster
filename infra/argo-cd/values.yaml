@@ -1,3 +1,5 @@
+# New cluster (NixOS, fujitsu-esprimo). The old cluster keeps running with the
+# values.yaml on main.
 crds:
   install: true
   keep: false
@@ -5,31 +7,8 @@ crds:
 createClusterRoles: true
 createAggregateRoles: true
 
+# One node for now: single replicas. Raise once hp has joined.
 server:
-  autoscaling:
-    enabled: true
-    minReplicas: 2
+  # No ingress until Traefik and cert-manager are migrated; use a port-forward.
   ingress:
-    enabled: true
-    ingressClassName: nginx
-    hostname: argocd.leibold.tech
-    # extraHosts:
-    #   - name: argocd.leibold.tech
-    #     path: /
-    annotations:
-      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/ssl-passthrough: "true"
-      nginx.ingress.kubernetes.io/rewrite-target: /
-      cert-manager.io/cluster-issuer: ca-issuer
-      nginx.ingress.kubernetes.io/backend-protocol: HTTPS
-      nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-      nginx.ingress.kubernetes.io/auth-tls-secret: "argo-cd/spof-cert"
-      nginx.ingress.kubernetes.io/auth-tls-verify-depth: "1"
-      nginx.ingress.kubernetes.io/auth-tls-error-page: "https://insult.mattbas.org/api/insult.html"
-      nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
-    tls: true
-
-repoServer:
-  autoscaling:
-    enabled: true
-    minReplicas: 3
+    enabled: false

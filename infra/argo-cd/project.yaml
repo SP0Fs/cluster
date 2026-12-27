@@ -1,0 +1,20 @@
+# Used by every Application, including the root one, so it is applied by hand
+# before the root application (see README.md).
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: spof-cluster
+  namespace: argo-cd
+spec:
+  sourceRepos:
+    - "*"
+  destinations:
+    - name: "*"
+      namespace: "*"
+      server: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
