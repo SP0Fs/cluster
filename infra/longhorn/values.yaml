@@ -10,6 +10,9 @@ defaultSettings:
   defaultReplicaCount: '{"v1":"2","v2":"2"}'
   # Nothing else lives on that LV.
   storageReservedPercentageForDefaultDisk: 0
+  # Spread the replicas of zone-independent volumes (class `longhorn`) over both sites
+  # once the nuc joins. longhorn-<zone> volumes stay in their zone.
+  replicaAutoBalance: best-effort
 
 # Required with Argo CD: the job is a Helm upgrade hook and would block the first sync.
 preUpgradeChecker:
