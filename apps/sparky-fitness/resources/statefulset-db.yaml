@@ -21,10 +21,10 @@ spec:
     spec:
       # Room for a clean shutdown checkpoint before SIGKILL (image stop signal = SIGINT, fast shutdown).
       terminationGracePeriodSeconds: 120
-      # Data lives on hp-elitedesk's local disk (pvc-db.yaml) — must stay on that node.
+      # Its volume has replicas in this zone only.
       nodeSelector:
-        kubernetes.io/hostname: hp-elitedesk
-      # hostPath DirectoryOrCreate makes /mnt/sparky-db root-owned; hand it to postgres (uid 70).
+        topology.kubernetes.io/zone: marc
+      # A new volume belongs to root; hand it to postgres (uid 70).
       initContainers:
         - name: chown-data
           image: busybox:1.37

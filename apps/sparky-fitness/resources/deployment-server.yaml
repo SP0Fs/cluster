@@ -17,6 +17,9 @@ spec:
       labels:
         app: sparkyfitness-server
     spec:
+      # Next to its database.
+      nodeSelector:
+        topology.kubernetes.io/zone: marc
       terminationGracePeriodSeconds: 20
       containers:
         - name: sparkyfitness-server
@@ -70,7 +73,7 @@ spec:
               value: "3010"
             - name: SPARKY_FITNESS_DISABLE_SIGNUP
               value: "true"
-            # ingress-nginx + the frontend's bundled nginx
+            # Traefik + the frontend's bundled nginx
             - name: SPARKY_FITNESS_TRUSTED_PROXY_HOPS
               value: "2"
           volumeMounts:
@@ -82,7 +85,7 @@ spec:
               subPath: backup
           resources:
             requests:
-              cpu: 500m
+              cpu: 100m
               memory: 192Mi
             limits:
               cpu: "1"

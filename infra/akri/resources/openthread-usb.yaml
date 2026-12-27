@@ -14,6 +14,6 @@ spec:
       # VID/PID 10c4:ea60 is shared with the ZBDongle-P on Zigbee2MQTT (both
       # use a Silicon Labs CP210x USB-UART bridge), so we add the device's
       # unique serial to distinguish them. If this dongle is replaced,
-      # update the serial — `ls -l /dev/serial/by-id/` on hp-elitedesk.
+      # update the serial — `ls -l /dev/serial/by-id/` on fujitsu-esprimo.
       - ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{serial}=="3e0565ef23adef11a9e18a4ba8793231"
     name: udev

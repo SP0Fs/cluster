@@ -18,8 +18,10 @@ spec:
       securityContext:
         runAsUser: 999
         runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
       nodeSelector:
-        kubernetes.io/hostname: c-nuc7
+        topology.kubernetes.io/zone: marc
       containers:
         - name: mongodb
           image: mongo:6
@@ -62,4 +64,4 @@ spec:
       volumes:
         - name: mongodb-data
           persistentVolumeClaim:
-            claimName: mongodb-local-pvc
+            claimName: mongodb-data

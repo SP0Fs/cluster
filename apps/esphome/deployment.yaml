@@ -16,11 +16,9 @@ spec:
       labels:
         app.kubernetes.io/name: esphome
     spec:
-      # hostNetwork binds :6052 on the node; c-nuc7 runs a Docker esphome container
-      # that already holds that port (crash loop "address already in use").
       # Same node as Home Assistant.
       nodeSelector:
-        kubernetes.io/hostname: hp-elitedesk
+        kubernetes.io/hostname: fujitsu-esprimo
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       containers:
@@ -29,7 +27,7 @@ spec:
           imagePullPolicy: IfNotPresent
           resources:
             requests:
-              cpu: 500m
+              cpu: 100m
           ports:
             - name: http
               containerPort: 6052
@@ -37,7 +35,7 @@ spec:
           env:
             - name: TZ
               value: "Europe/Berlin"
-            # Build cache (~500 MB per device, rebuilt on demand) stays off NFS;
+            # Build cache (~500 MB per device, rebuilt on demand) stays off the volume;
             # only device YAMLs, secrets.yaml and dashboard state live on the PV.
             - name: ESPHOME_DATA_DIR
               value: /cache
@@ -49,7 +47,7 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: esphome-nfs
+            claimName: esphome-config
         - name: cache
           emptyDir:
             sizeLimit: 4Gi

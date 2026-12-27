@@ -20,9 +20,9 @@ spec:
       labels:
         app: openthread-border-router
     spec:
-      # Schedule on hp-elitedesk — that's where both USB dongles live.
+      # Schedule on fujitsu-esprimo — that's where both USB dongles live.
       nodeSelector:
-        kubernetes.io/hostname: hp-elitedesk
+        kubernetes.io/hostname: fujitsu-esprimo
       # hostNetwork is REQUIRED by OTBR (s6 services bind to host's loopback,
       # mDNSResponder publishes to host's interfaces). dnsPolicy preserves
       # CoreDNS resolution so the pod can still resolve cluster service DNS.
@@ -46,7 +46,7 @@ spec:
           env:
             # RCP over the SMLIGHT SLZB-07Mg24 (replaced the ZBDongle-E on
             # 2026-10-11). Akri injects the device matching the OTBR Akri
-            # Configuration's serial at its host path; on hp-elitedesk that is
+            # Configuration's serial at its host path; on fujitsu-esprimo that is
             # /dev/ttyUSB1 (check `ls -l /dev/serial/by-id/` if USB devices
             # are added or removed, the ttyUSB numbering can shift).
             # Firmware: SL-OPENTHREAD/2.7.2.0 RCP at 460800 baud. SMLIGHT
@@ -56,10 +56,10 @@ spec:
             # See docs/research/otbr-operational-issues-2026-10-05.md.
             - name: OT_RCP_DEVICE
               value: "spinel+hdlc+uart:///dev/ttyUSB1?uart-baudrate=460800&uart-flow-control"
-            # Infra interface on hp-elitedesk is eno1 (verified via `ip route`).
+            # Infra interface on fujitsu-esprimo is eth0 (verified via `ip route`).
             # OTBR uses this for upstream IPv6 reachability to the LAN.
             - name: OT_INFRA_IF
-              value: "eno1"
+              value: "eth0"
             # Default, but explicit so future readers don't have to check.
             - name: OT_THREAD_IF
               value: "wpan0"

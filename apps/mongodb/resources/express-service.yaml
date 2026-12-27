@@ -4,7 +4,7 @@ metadata:
   name: mongo-express
   namespace: mongodb
   annotations:
-    metallb.io/address-pool: chris-local
+    metallb.io/address-pool: marc-local
 spec:
   type: LoadBalancer
   selector:

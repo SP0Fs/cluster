@@ -7,6 +7,9 @@ metadata:
   namespace: homeassistant
 spec:
   replicas: 1
+  # RWO volume and host port: never run two at once.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: homeassistant
@@ -17,7 +20,7 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/arch: amd64
-        kubernetes.io/hostname: hp-elitedesk
+        kubernetes.io/hostname: fujitsu-esprimo
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       volumes:
@@ -48,11 +51,12 @@ spec:
           name: home-assistant
           resources:
             requests:
-              cpu: "1"
-              memory: "3Gi"
+              # Measured ~1 GiB / 20m; the old 3Gi / 1 CPU would starve this small node.
+              cpu: 250m
+              memory: 1536Mi
             limits:
               cpu: "2"
-              memory: "6Gi"
+              memory: 3Gi
           volumeMounts:
             - mountPath: "/config"
               name: ha-storage

@@ -19,10 +19,10 @@ spec:
         valueFiles:
           - $values/infra/akri/values.yaml
     - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: main
+      targetRevision: migration/nixos-cluster
       ref: values
     - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: main
+      targetRevision: migration/nixos-cluster
       path: infra/akri/resources
   destination:
     server: "https://kubernetes.default.svc"

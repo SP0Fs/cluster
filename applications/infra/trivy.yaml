@@ -23,7 +23,7 @@ spec:
         valueFiles:
           - $values/infra/trivy/values-dashboard.yaml
     - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: main
+      targetRevision: migration/nixos-cluster
       ref: values
   destination:
     server: "https://kubernetes.default.svc"

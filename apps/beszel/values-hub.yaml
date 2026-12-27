@@ -1,35 +1,23 @@
-# Bind to a LocalPath-backed volume on the node at /mnt/beszel so the hub's
-# PocketBase DB and SSH keypairs persist on the designated host.
-# The backing PV/PVC must use storageClassName: local-path and a hostPath of
-# /mnt/beszel, otherwise the claim will remain Pending.
+# Longhorn volume in the marc zone (PocketBase DB and SSH keypair).
 persistentVolumeClaim:
   enabled: true
-  storageClass: local-path
-  size: 500Mi
+  storageClass: longhorn-marc
+  size: 1Gi
 
 nodeSelector:
-  kubernetes.io/hostname: hp-elitedesk
+  topology.kubernetes.io/zone: marc
 
 resources:
   requests:
-    cpu: 500m
+    cpu: 50m
 
-# Ingress: cert-manager issues the server cert (ca-issuer), nginx-ingress
-# enforces mTLS client-cert validation against the spof-cluster CA. All
-# nginx.ingress.kubernetes.io/auth-tls-* annotations are exposed as a
-# free-form map by the chart's templates/ingress.yaml, so we can declare
-# the full mTLS setup directly here.
+# Ingress: cert-manager issues the server cert, no mTLS (as before).
 ingress:
   enabled: true
-  className: nginx
+  className: traefik
   annotations:
     cert-manager.io/cluster-issuer: ca-issuer
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    # nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    # nginx.ingress.kubernetes.io/auth-tls-secret: "ingress-nginx/spof-cert"
-    # nginx.ingress.kubernetes.io/auth-tls-verify-depth: "1"
-    # nginx.ingress.kubernetes.io/auth-tls-error-page: "https://insult.mattbas.org/api/insult.html"
-    # nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: traefik_web-defaults@kubernetescrd
   hosts:
     - host: beszel.leibold.tech
       paths:
