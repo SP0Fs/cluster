@@ -15,7 +15,7 @@ spec:
       # Migration: only the files listed here are active on the new cluster.
       # Activate an app = add its path here AND set its targetRevision(s) for
       # SP0Fs/cluster.git to migration/nixos-cluster, in one commit.
-      include: "{root-application.yaml}"
+      include: "{root-application.yaml,infra/sealed-secrets.yaml}"
   destination:
     server: https://kubernetes.default.svc
     namespace: argo-cd
