@@ -2,7 +2,8 @@
 # values.yaml on main.
 crds:
   install: true
-  keep: false
+  # Deleting the CRDs would delete every Application.
+  keep: true
 
 createClusterRoles: true
 createAggregateRoles: true

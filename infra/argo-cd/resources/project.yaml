@@ -1,10 +1,12 @@
-# Used by every Application, including the root one, so it is applied by hand
-# before the root application (see README.md).
+# Used by every Application, including the root one and Argo CD itself.
+# Never pruned: without it no Application can sync.
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
   name: spof-cluster
   namespace: argo-cd
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
 spec:
   sourceRepos:
     - "*"

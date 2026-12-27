@@ -1,0 +1,34 @@
+# Argo CD manages itself. Bootstrap of an empty cluster: infra/argo-cd/README.md
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argo-cd
+  namespace: argo-cd
+spec:
+  project: spof-cluster
+  sources:
+    - chart: argo-cd
+      repoURL: https://argoproj.github.io/argo-helm
+      targetRevision: 10.2.2
+      helm:
+        # Same release name as the bootstrap install, so its objects are adopted.
+        releaseName: argocd
+        valueFiles:
+          - $values/infra/argo-cd/values.yaml
+    - repoURL: "https://github.com/SP0Fs/cluster.git"
+      targetRevision: migration/nixos-cluster
+      ref: values
+    - repoURL: "https://github.com/SP0Fs/cluster.git"
+      targetRevision: migration/nixos-cluster
+      path: infra/argo-cd/resources
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: argo-cd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # The CRDs are too large for client-side apply's last-applied annotation.
+      - ServerSideApply=true

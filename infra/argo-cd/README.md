@@ -26,13 +26,19 @@ are leftovers and can be deleted.
 
 ## New cluster (branch `migration/nixos-cluster`)
 
-Bootstrap, always with an explicit context (`default` is the old cluster):
+Here Argo CD manages itself: `applications/infra/argo-cd.yaml` (chart version) and
+`infra/argo-cd/` (values, AppProject). Upgrade by changing `targetRevision` in git;
+don't run `helm upgrade` by hand.
+
+Only for bootstrapping an empty cluster (`default` is the old cluster, so always
+pass the context):
 
 ```sh
 helm --kube-context fujitsu -n argo-cd upgrade --install argocd argo/argo-cd \
   --version 10.2.2 --create-namespace -f infra/argo-cd/values.yaml
-kubectl --context fujitsu apply -f infra/argo-cd/project.yaml
-kubectl --context fujitsu apply -f applications/root-application.yaml   # after the branch is pushed
+kubectl --context fujitsu apply -f infra/argo-cd/resources/project.yaml
+# Restore the sealed-secrets private keys into namespace sealed-secrets here.
+kubectl --context fujitsu apply -f applications/root-application.yaml
 ```
 
 UI: `kubectl --context fujitsu -n argo-cd port-forward svc/argocd-server 8443:443`
