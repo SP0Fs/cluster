@@ -8,6 +8,7 @@ metadata:
     app: reserve-parking-spot
 
 spec:
+  suspend: true # moved to the NixOS cluster
   schedule: "0 2 * * *"
   timeZone: "Europe/Berlin"
 
