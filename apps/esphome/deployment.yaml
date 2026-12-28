@@ -4,7 +4,7 @@ metadata:
   name: esphome
   namespace: homeassistant
 spec:
-  replicas: 1
+  replicas: 0 # stopped: moving to the NixOS cluster
   revisionHistoryLimit: 3
   strategy:
     type: Recreate

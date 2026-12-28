@@ -1,3 +1,6 @@
+# Stopped: moving to the NixOS cluster.
+replicaCount: 0
+
 persistence:
   enabled: true
   sortageClassName: ssd

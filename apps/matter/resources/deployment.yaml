@@ -9,7 +9,7 @@ spec:
   selector:
     matchLabels:
       app: matter-server
-  replicas: 1
+  replicas: 0 # stopped: moving to the NixOS cluster
   # Recreate: the Matter fabric is stateful (one controller per fabric),
   # so we tear down the old pod before starting the new one. Mirrors the
   # zigbee2mqtt and openthread patterns.

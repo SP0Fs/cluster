@@ -9,7 +9,7 @@ spec:
   selector:
     matchLabels:
       app: zigbee2mqtt
-  replicas: 1
+  replicas: 0 # stopped: moving to the NixOS cluster
   strategy:
     type: Recreate
   template:

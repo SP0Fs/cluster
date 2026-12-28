@@ -9,7 +9,7 @@ spec:
   selector:
     matchLabels:
       app: openthread-border-router
-  replicas: 1
+  replicas: 0 # stopped: moving to the NixOS cluster
   # Recreate is mandatory: the serial device is exclusive to one pod, and
   # the host's wpan0 interface cannot coexist across two replicas. Matches
   # the zigbee2mqtt pattern.

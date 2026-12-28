@@ -6,7 +6,7 @@ metadata:
   labels:
     app: your-spotify
 spec:
-  replicas: 1
+  replicas: 0 # stopped: moving to the NixOS cluster
   selector:
     matchLabels:
       app: your-spotify

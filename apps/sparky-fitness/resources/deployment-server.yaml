@@ -6,7 +6,7 @@ metadata:
   labels:
     app: sparkyfitness-server
 spec:
-  replicas: 1
+  replicas: 0 # stopped: moving to the NixOS cluster
   strategy:
     type: Recreate # runs migrations + scheduled jobs on start; keep a single instance
   selector:
