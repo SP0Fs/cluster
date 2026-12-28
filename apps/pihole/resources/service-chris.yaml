@@ -1,4 +1,6 @@
 # DNS + web UI of the chris Pi-hole (LAN only, no ingress).
+# MetalLB announces the address only from a node in the zone chris, so it does not
+# clash with c-nuc7 while that is still a cluster of its own.
 apiVersion: v1
 kind: Service
 metadata:
@@ -11,8 +13,7 @@ spec:
   type: LoadBalancer
   externalTrafficPolicy: Local
   selector:
-    app: pihole
-    topology.kubernetes.io/zone: chris
+    app: pihole-chris
   ports:
     - name: dns-udp
       port: 53

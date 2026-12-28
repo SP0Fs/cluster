@@ -18,11 +18,20 @@ spec:
       securityContext:
         runAsUser: 999
         runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
       nodeSelector:
-        kubernetes.io/hostname: c-nuc7
+        topology.kubernetes.io/zone: marc
       containers:
         - name: mongodb
           image: mongo:6
+          # The limit also caps the WiredTiger cache (otherwise half of the node's RAM).
+          resources:
+            requests:
+              cpu: 50m
+              memory: 384Mi
+            limits:
+              memory: 768Mi
           ports:
             - containerPort: 27017
           envFrom:
@@ -62,4 +71,4 @@ spec:
       volumes:
         - name: mongodb-data
           persistentVolumeClaim:
-            claimName: mongodb-local-pvc
+            claimName: mongodb-data

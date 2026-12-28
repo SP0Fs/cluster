@@ -1,31 +1,32 @@
+# Upgrade one minor version at a time (Longhorn does not support skipping).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: cert-manager
+  name: longhorn
   namespace: argo-cd
 spec:
   project: spof-cluster
   sources:
-    - chart: cert-manager
-      repoURL: https://charts.jetstack.io
-      targetRevision: v1.16.2
+    - chart: longhorn
+      repoURL: https://charts.longhorn.io
+      targetRevision: 1.12.1
       helm:
-        releaseName: cert-manager
+        releaseName: longhorn
         valueFiles:
-          - $values/values.yaml
+          - $values/infra/longhorn/values.yaml
     - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: main
+      targetRevision: migration/nixos-cluster
       ref: values
-      path: infra/cert-manager
     - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: main
-      path: infra/cert-manager/resources
+      targetRevision: migration/nixos-cluster
+      path: infra/longhorn/resources
   destination:
     server: "https://kubernetes.default.svc"
-    namespace: cert-manager
+    namespace: longhorn-system
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      - ServerSideApply=true

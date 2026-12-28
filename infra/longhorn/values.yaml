@@ -1,0 +1,48 @@
+persistence:
+  # The chart always creates a `longhorn` StorageClass. It isn't zone-pinned, so
+  # it must not be the default; longhorn-<zone> in resources/ are.
+  defaultClass: false
+  defaultClassReplicaCount: 2
+
+defaultSettings:
+  # Dedicated LV on every node (nixos-config: cluster.longhorn.dataPath).
+  defaultDataPath: /var/lib/longhorn
+  defaultReplicaCount: '{"v1":"2","v2":"2"}'
+  # Nothing else lives on that LV.
+  storageReservedPercentageForDefaultDisk: 0
+  # Spread the replicas of zone-independent volumes (class `longhorn`) over both sites
+  # if a node of the other site joins. longhorn-<zone> volumes stay in their zone.
+  replicaAutoBalance: best-effort
+  # etcd shares the disk with the replicas. Five parallel rebuilds (the default)
+  # starve it and k3s restarts.
+  concurrentReplicaRebuildPerNodeLimit: 1
+  # Not on rpi3b-marc (arm64): too little memory, and replicas would wear out
+  # its SD card.
+  systemManagedComponentsNodeSelector: kubernetes.io/arch:amd64
+  # Name says limits, but requests work too. Only the CSI parts: Longhorn has no
+  # memory setting for the instance-manager and engine-image pods.
+  systemManagedCSIComponentsResourceLimits: >-
+    {"csi-attacher":{"requests":{"memory":"32Mi"}},
+    "csi-provisioner":{"requests":{"memory":"32Mi"}},
+    "csi-resizer":{"requests":{"memory":"32Mi"}},
+    "csi-snapshotter":{"requests":{"memory":"32Mi"}},
+    "longhorn-csi-plugin":{"requests":{"memory":"32Mi"}},
+    "node-driver-registrar":{"requests":{"memory":"16Mi"}},
+    "longhorn-liveness-probe":{"requests":{"memory":"16Mi"}}}
+
+# Required with Argo CD: the job is a Helm upgrade hook and would block the first sync.
+preUpgradeChecker:
+  jobEnabled: false
+
+longhornManager:
+  nodeSelector:
+    kubernetes.io/arch: amd64
+  resources:
+    requests:
+      memory: 192Mi
+longhornDriver:
+  nodeSelector:
+    kubernetes.io/arch: amd64
+longhornUI:
+  nodeSelector:
+    kubernetes.io/arch: amd64

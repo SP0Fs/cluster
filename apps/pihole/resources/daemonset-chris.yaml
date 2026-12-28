@@ -1,0 +1,88 @@
+# Pi-hole of the chris network. A DaemonSet, so it waits for its node: no pod while
+# no node has the zone chris, and it starts by itself once c-nuc7 joins.
+# Until then c-nuc7 runs the same Pi-hole on its own cluster (nuc/).
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: pihole-chris
+  namespace: pihole
+  labels:
+    app: pihole-chris
+spec:
+  selector:
+    matchLabels:
+      app: pihole-chris
+  template:
+    metadata:
+      labels:
+        app: pihole-chris
+    spec:
+      nodeSelector:
+        topology.kubernetes.io/zone: chris
+      volumes:
+        - name: pihole-config
+          # On the node itself: the directory c-nuc7 uses today, so its settings carry over.
+          hostPath:
+            path: /mnt/pihole
+            type: DirectoryOrCreate
+        # Optional: a missing Secret never blocks startup.
+        - name: webpassword
+          secret:
+            secretName: chris-pihole-webpassword
+            optional: true
+            items:
+              - key: WEBPASSWORD
+                path: chris
+      containers:
+        - name: cloudflared
+          image: visibilityspots/cloudflared:v2026.1.2
+          env:
+            - name: PORT
+              value: "5053"
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "256Mi"
+              cpu: "250m"
+        - name: pihole
+          image: pihole/pihole:2026.10.1
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+          env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: FTLCONF_dns_upstreams
+              value: 127.0.0.1#5053
+            # 'all' also answers clients from the other network (backup DNS).
+            - name: FTLCONF_dns_listeningMode
+              value: all
+            # The image reads /run/secrets/$WEBPASSWORD_FILE. If the file is missing,
+            # Pi-hole keeps the hash in pihole.toml.
+            - name: WEBPASSWORD_FILE
+              value: pihole/chris
+          ports:
+            - containerPort: 53
+              name: dns-tcp
+              protocol: TCP
+            - containerPort: 53
+              name: dns-udp
+              protocol: UDP
+            - containerPort: 80
+              name: http
+              protocol: TCP
+            - containerPort: 443
+              name: https
+              protocol: TCP
+          volumeMounts:
+            - mountPath: /etc/pihole
+              name: pihole-config
+            - mountPath: /run/secrets/pihole
+              name: webpassword
+              readOnly: true

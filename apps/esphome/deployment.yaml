@@ -4,7 +4,7 @@ metadata:
   name: esphome
   namespace: homeassistant
 spec:
-  replicas: 0 # stopped: moving to the NixOS cluster
+  replicas: 1
   revisionHistoryLimit: 3
   strategy:
     type: Recreate
@@ -16,11 +16,12 @@ spec:
       labels:
         app.kubernetes.io/name: esphome
     spec:
-      # hostNetwork binds :6052 on the node; c-nuc7 runs a Docker esphome container
-      # that already holds that port (crash loop "address already in use").
-      # Same node as Home Assistant.
+      # Any amd64 server in this zone. Not the Raspberry Pi: compiling firmware needs
+      # far more memory than it has. Port 6052 is opened between the nodes in
+      # nixos-config (server/k3s/firewall.nix).
       nodeSelector:
-        kubernetes.io/hostname: hp-elitedesk
+        kubernetes.io/arch: amd64
+        topology.kubernetes.io/zone: marc
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       containers:
@@ -29,7 +30,8 @@ spec:
           imagePullPolicy: IfNotPresent
           resources:
             requests:
-              cpu: 500m
+              cpu: 100m
+              memory: 160Mi
           ports:
             - name: http
               containerPort: 6052
@@ -37,7 +39,7 @@ spec:
           env:
             - name: TZ
               value: "Europe/Berlin"
-            # Build cache (~500 MB per device, rebuilt on demand) stays off NFS;
+            # Build cache (~500 MB per device, rebuilt on demand) stays off the volume;
             # only device YAMLs, secrets.yaml and dashboard state live on the PV.
             - name: ESPHOME_DATA_DIR
               value: /cache
@@ -49,7 +51,7 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: esphome-nfs
+            claimName: esphome-config
         - name: cache
           emptyDir:
             sizeLimit: 4Gi

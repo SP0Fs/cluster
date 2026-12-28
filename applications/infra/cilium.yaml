@@ -1,0 +1,41 @@
+# The CNI. An empty cluster gets it from nixos-config first (cilium-install.service,
+# Argo CD can't start without a network); this Application then adopts that release.
+# Upgrade one minor version at a time.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cilium
+  namespace: argo-cd
+spec:
+  project: spof-cluster
+  sources:
+    - chart: cilium
+      repoURL: https://helm.cilium.io
+      targetRevision: 1.19.1
+      helm:
+        releaseName: cilium
+        valueFiles:
+          - $values/infra/cilium/values.yaml
+    - repoURL: "https://github.com/SP0Fs/cluster.git"
+      targetRevision: migration/nixos-cluster
+      ref: values
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: kube-system
+  # The chart generates new certificates on every render. Keep the existing ones
+  # (valid for 3 years).
+  ignoreDifferences:
+    - kind: Secret
+      name: cilium-ca
+      jsonPointers: [/data]
+    - kind: Secret
+      name: hubble-server-certs
+      jsonPointers: [/data]
+  syncPolicy:
+    automated:
+      # Never remove parts of the network automatically.
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true

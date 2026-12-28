@@ -4,7 +4,8 @@ metadata:
   name: homeassistant-lb
   namespace: homeassistant
   annotations:
-    metallb.universe.tf/address-pool: marc-local
+    metallb.io/address-pool: marc-local
+    metallb.io/loadBalancerIPs: 192.168.178.130
 spec:
   selector:
     app: homeassistant
@@ -13,4 +14,3 @@ spec:
       port: 8123
       name: http
   type: LoadBalancer
-  loadBalancerIP: 192.168.178.130

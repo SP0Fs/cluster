@@ -9,7 +9,7 @@ spec:
   selector:
     matchLabels:
       app: openthread-border-router
-  replicas: 0 # stopped: moving to the NixOS cluster
+  replicas: 1
   # Recreate is mandatory: the serial device is exclusive to one pod, and
   # the host's wpan0 interface cannot coexist across two replicas. Matches
   # the zigbee2mqtt pattern.
@@ -20,9 +20,9 @@ spec:
       labels:
         app: openthread-border-router
     spec:
-      # Schedule on hp-elitedesk — that's where both USB dongles live.
+      # Schedule on fujitsu-esprimo — that's where both USB dongles live.
       nodeSelector:
-        kubernetes.io/hostname: hp-elitedesk
+        kubernetes.io/hostname: fujitsu-esprimo
       # hostNetwork is REQUIRED by OTBR (s6 services bind to host's loopback,
       # mDNSResponder publishes to host's interfaces). dnsPolicy preserves
       # CoreDNS resolution so the pod can still resolve cluster service DNS.
@@ -34,7 +34,7 @@ spec:
           imagePullPolicy: Always
           resources:
             requests:
-              # Akri resource — only schedule when the E dongle is present.
+              # Akri resource — only schedule when the dongle is present.
               # Mirrors the zigbee2mqtt pattern.
               akri.sh/akri-openthread-usb: "1"
               cpu: 50m
@@ -44,9 +44,8 @@ spec:
               cpu: 200m
               memory: 256Mi
           env:
-            # RCP over the SMLIGHT SLZB-07Mg24 (replaced the ZBDongle-E on
-            # 2026-10-11). Akri injects the device matching the OTBR Akri
-            # Configuration's serial at its host path; on hp-elitedesk that is
+            # RCP over the SMLIGHT SLZB-07Mg24. Akri injects the device matching the OTBR Akri
+            # Configuration's serial at its host path; on fujitsu-esprimo that is
             # /dev/ttyUSB1 (check `ls -l /dev/serial/by-id/` if USB devices
             # are added or removed, the ttyUSB numbering can shift).
             # Firmware: SL-OPENTHREAD/2.7.2.0 RCP at 460800 baud. SMLIGHT
@@ -56,10 +55,10 @@ spec:
             # See docs/research/otbr-operational-issues-2026-10-05.md.
             - name: OT_RCP_DEVICE
               value: "spinel+hdlc+uart:///dev/ttyUSB1?uart-baudrate=460800&uart-flow-control"
-            # Infra interface on hp-elitedesk is eno1 (verified via `ip route`).
+            # Infra interface on fujitsu-esprimo is eth0 (verified via `ip route`).
             # OTBR uses this for upstream IPv6 reachability to the LAN.
             - name: OT_INFRA_IF
-              value: "eno1"
+              value: "eth0"
             # Default, but explicit so future readers don't have to check.
             - name: OT_THREAD_IF
               value: "wpan0"
@@ -82,7 +81,6 @@ spec:
             # the firewall setup silently fails — and OTBR's Border Agent
             # MeshCoP service never becomes active. Leaving OTBR_NFTABLES
             # unset (or =0) lets the wrapper use the working legacy path.
-            # Removed 2026-09-30 after diagnosis from cluster logs.
           ports:
             # Documentation only — hostNetwork makes these bind to the host's
             # interfaces directly. Service ports below match.
@@ -111,7 +109,7 @@ spec:
             - name: tun
               mountPath: /dev/net/tun
             # Note: /dev/ttyUSB1 is NOT mounted here on purpose. Akri's
-            # device-plugin injects the E dongle into the pod's device
+            # device-plugin injects the dongle into the pod's device
             # cgroup + filesystem because we request
             # akri.sh/akri-openthread-usb: "1" above. Adding an explicit
             # hostPath mount would double-up the device and (worse) tie the

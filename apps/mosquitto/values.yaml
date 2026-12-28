@@ -1,16 +1,15 @@
-# Stopped: moving to the NixOS cluster.
-replicaCount: 0
-
 persistence:
   enabled: true
-  sortageClassName: ssd
-  size: 5Gi
+  storageClass: longhorn-marc
+  size: 1Gi
+
+nodeSelector:
+  topology.kubernetes.io/zone: marc
 
 service:
   type: ClusterIP
   externalTrafficPolicy: ""
-# authentication:
-#   passwordFilePath: /etc/mosquitto/passwordfile
 
-# authorization:
-#   aclFilePath: /etc/mosquitt/aclfile
+resources:
+  requests:
+    memory: 32Mi

@@ -1,3 +1,7 @@
 namespace: "sealed-secrets"
 
 secretName: "sealed-secrets-key"
+
+resources:
+  requests:
+    memory: 32Mi

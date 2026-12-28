@@ -1,0 +1,125 @@
+# Everything that runs on the standalone cluster on c-nuc7, besides MetalLB.
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: chris-local
+  namespace: metallb-system
+spec:
+  addresses:
+    - 192.168.179.8/32
+  autoAssign: false
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: chris-local
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - chris-local
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pihole
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pihole
+  namespace: pihole
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: pihole
+  template:
+    metadata:
+      labels:
+        app: pihole
+    spec:
+      containers:
+        - name: cloudflared
+          image: visibilityspots/cloudflared:v2026.1.2
+          env:
+            - name: PORT
+              value: "5053"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+        - name: pihole
+          image: pihole/pihole:2026.10.1
+          # The web password is the hash in /etc/pihole/pihole.toml.
+          env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: FTLCONF_dns_upstreams
+              value: 127.0.0.1#5053
+            - name: FTLCONF_dns_listeningMode
+              value: all
+          ports:
+            - name: dns-tcp
+              containerPort: 53
+              protocol: TCP
+            - name: dns-udp
+              containerPort: 53
+              protocol: UDP
+            - name: http
+              containerPort: 80
+              protocol: TCP
+            - name: https
+              containerPort: 443
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/pihole
+      volumes:
+        - name: config
+          hostPath:
+            path: /mnt/pihole
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pihole
+  namespace: pihole
+  annotations:
+    metallb.io/address-pool: chris-local
+    metallb.io/loadBalancerIPs: 192.168.179.8
+spec:
+  type: LoadBalancer
+  # Keeps the clients' source IPs visible in Pi-hole.
+  externalTrafficPolicy: Local
+  selector:
+    app: pihole
+  ports:
+    - name: dns-udp
+      port: 53
+      protocol: UDP
+      targetPort: 53
+    - name: dns-tcp
+      port: 53
+      protocol: TCP
+      targetPort: 53
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 80
+    - name: https
+      port: 443
+      protocol: TCP
+      targetPort: 443

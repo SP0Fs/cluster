@@ -6,8 +6,8 @@ metadata:
   labels:
     app.kubernetes.io/name: paperless
 spec:
-  replicas: 0 # stopped: moving to the NixOS cluster
-  # Single instance with an RWO local volume: never run two at once.
+  replicas: 1
+  # Single instance with RWO volumes: never run two at once.
   strategy:
     type: Recreate
   selector:
@@ -22,9 +22,9 @@ spec:
       # PAPERLESS_PORT=tcp://<ip>:80, which Paperless reads as its own port setting
       # (granian then refuses to start).
       enableServiceLinks: false
-      # data volume is a hostPath PV on hp-elitedesk (pvc.yaml).
+      # Next to its database.
       nodeSelector:
-        kubernetes.io/hostname: hp-elitedesk
+        topology.kubernetes.io/zone: marc
       containers:
         - name: paperless
           # The image's entrypoint starts as root and drops to the paperless user (uid 1000).
@@ -59,9 +59,6 @@ spec:
                 secretKeyRef:
                   name: paperless
                   key: secret-key
-            # Consume dir is on NFS: inotify doesn't work there, poll instead.
-            - name: PAPERLESS_CONSUMER_POLLING_INTERVAL
-              value: "30"
             # Keep OCR load modest on the shared node.
             - name: PAPERLESS_TASK_WORKERS
               value: "1"
@@ -125,7 +122,7 @@ spec:
             claimName: paperless-data
         - name: files
           persistentVolumeClaim:
-            claimName: paperless-nfs
+            claimName: paperless-files
 ---
 apiVersion: v1
 kind: Service

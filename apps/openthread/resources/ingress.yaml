@@ -5,21 +5,10 @@ metadata:
   namespace: openthread
   annotations:
     cert-manager.io/cluster-issuer: ca-issuer
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    # mTLS — same pattern as apps/homeassistant/ingress.yaml. The CA secret
-    # (`openthread/spof-cert`) is created out-of-band (kubectl copy from
-    # homeassistant/spof-cert) so the plaintext key never touches git.
-    # To re-create after cluster rebuild:
-    #   kubectl get secret spof-cert -n homeassistant -o yaml | \
-    #     sed 's/namespace: homeassistant/namespace: openthread/' | \
-    #     kubectl apply -f -
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "openthread/spof-cert"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "1"
-    nginx.ingress.kubernetes.io/auth-tls-error-page: "https://insult.mattbas.org/api/insult.html"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    traefik.ingress.kubernetes.io/router.tls.options: traefik_mtls@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: traefik_web-defaults@kubernetescrd
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   tls:
     - hosts:
         - otbr.leibold.tech

@@ -6,7 +6,7 @@ metadata:
   labels:
     app: sparkyfitness-frontend
 spec:
-  replicas: 0 # stopped: moving to the NixOS cluster
+  replicas: 1
   selector:
     matchLabels:
       app: sparkyfitness-frontend

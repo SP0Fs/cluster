@@ -22,7 +22,7 @@ history:
     sidecar:
       enabled: true
       pvc:
-        storageClassName: local-path
+        storageClassName: longhorn-marc
         accessModes: ReadWriteOnce
         size: 1Gi
 

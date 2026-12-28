@@ -4,7 +4,9 @@ metadata:
   name: mongo-express
   namespace: mongodb
   annotations:
-    metallb.io/address-pool: chris-local
+    metallb.io/address-pool: marc-local
+    # Fixed, or it could take the Pi-hole or Home Assistant IP.
+    metallb.io/loadBalancerIPs: 192.168.178.131
 spec:
   type: LoadBalancer
   selector:

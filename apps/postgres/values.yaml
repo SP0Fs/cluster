@@ -9,9 +9,6 @@ architecture: replication
 readReplicas:
   replicaCount: 0
 
-persistence:
-  storageClass: ssd
-
 # Bitnami removed its versioned images from docker.io/bitnami in 2025; they live on (without
 # further updates) under docker.io/bitnamilegacy. Same image, pinned by digest. Long-term:
 # move off the Bitnami images (official postgres image or CloudNativePG).
@@ -22,8 +19,12 @@ image:
   digest: sha256:75c5d322fd11bb10a0e4ddebf4ab312aa9ec2bbcf2b64986f7d87127483e2b14
 
 primary:
+  persistence:
+    storageClass: longhorn-marc
+    size: 10Gi
+
   nodeSelector:
-    kubernetes.io/hostname: hp-elitedesk
+    topology.kubernetes.io/zone: marc
 
   # The chart's default "nano" preset (192Mi) got OOM-killed by a single large HA statistics update.
   resources:

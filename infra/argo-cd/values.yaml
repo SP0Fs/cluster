@@ -1,35 +1,54 @@
 crds:
   install: true
-  keep: false
+  # Deleting the CRDs would delete every Application.
+  keep: true
 
 createClusterRoles: true
 createAggregateRoles: true
 
+# Single replicas: the nodes are small, and apps keep running while Argo CD restarts.
 server:
-  autoscaling:
-    enabled: true
-    minReplicas: 2
+  resources:
+    requests:
+      memory: 64Mi
   ingress:
     enabled: true
-    ingressClassName: nginx
-    hostname: argocd.leibold.tech
-    # extraHosts:
-    #   - name: argocd.leibold.tech
-    #     path: /
+    ingressClassName: traefik
     annotations:
-      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/ssl-passthrough: "true"
-      nginx.ingress.kubernetes.io/rewrite-target: /
       cert-manager.io/cluster-issuer: ca-issuer
-      nginx.ingress.kubernetes.io/backend-protocol: HTTPS
-      nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-      nginx.ingress.kubernetes.io/auth-tls-secret: "argo-cd/spof-cert"
-      nginx.ingress.kubernetes.io/auth-tls-verify-depth: "1"
-      nginx.ingress.kubernetes.io/auth-tls-error-page: "https://insult.mattbas.org/api/insult.html"
-      nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+      traefik.ingress.kubernetes.io/router.tls.options: traefik_mtls@kubernetescrd
+      traefik.ingress.kubernetes.io/router.middlewares: traefik_web-defaults@kubernetescrd
     tls: true
 
+global:
+  domain: argocd.leibold.tech
+
+configs:
+  params:
+    # Traefik terminates TLS (and checks the client certificate); plain HTTP inside the cluster.
+    server.insecure: true
+
+controller:
+  resources:
+    requests:
+      memory: 384Mi
 repoServer:
-  autoscaling:
-    enabled: true
-    minReplicas: 3
+  resources:
+    requests:
+      memory: 128Mi
+applicationSet:
+  resources:
+    requests:
+      memory: 48Mi
+notifications:
+  resources:
+    requests:
+      memory: 48Mi
+dex:
+  resources:
+    requests:
+      memory: 48Mi
+redis:
+  resources:
+    requests:
+      memory: 32Mi

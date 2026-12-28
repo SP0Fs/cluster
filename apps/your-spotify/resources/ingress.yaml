@@ -1,4 +1,4 @@
----
+# One host, two routers: / -> client, /api -> server without the /api prefix.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -6,14 +6,10 @@ metadata:
   namespace: your-spotify
   annotations:
     cert-manager.io/cluster-issuer: ca-issuer
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "your-spotify/spof-cert"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "1"
-    nginx.ingress.kubernetes.io/auth-tls-error-page: "https://insult.mattbas.org/api/insult.html"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    traefik.ingress.kubernetes.io/router.tls.options: traefik_mtls@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: traefik_web-defaults@kubernetescrd
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   tls:
     - hosts:
         - spotify.leibold.tech
@@ -29,30 +25,39 @@ spec:
                 name: your-spotify-client
                 port:
                   number: 80
-
 ---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-api
+  namespace: your-spotify
+spec:
+  stripPrefix:
+    prefixes:
+      - /api
+---
+# Same secret and TLS options as above; no cluster-issuer annotation, so only
+# one Ingress requests the certificate.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: your-spotify-api-ingress
   namespace: your-spotify
   annotations:
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "your-spotify/spof-cert"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "1"
-    nginx.ingress.kubernetes.io/auth-tls-error-page: "https://insult.mattbas.org/api/insult.html"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
-    nginx.ingress.kubernetes.io/use-regex: "true"
-    nginx.ingress.kubernetes.io/rewrite-target: "/$2"
+    traefik.ingress.kubernetes.io/router.tls.options: traefik_mtls@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: traefik_web-defaults@kubernetescrd,your-spotify_strip-api@kubernetescrd
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - spotify.leibold.tech
+      secretName: your-spotify-certs
   rules:
     - host: spotify.leibold.tech
       http:
         paths:
-          - path: /api(/|$)(.*)
-            pathType: ImplementationSpecific
+          - path: /api
+            pathType: Prefix
             backend:
               service:
                 name: your-spotify

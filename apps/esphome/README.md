@@ -6,16 +6,6 @@ ESP device management and firmware compiler.
 
 [ESPHome](https://esphome.io/) compiles firmware for ESP8266/ESP32 devices and provides a dashboard for managing them.
 
-## Repository Structure
-
-```
-esphome-k8s/
-├── deployment.yaml
-├── ingress.yaml
-├── service.yaml
-└── volume.yaml
-```
-
 ## Usage
 
 - Manage ESP device configurations
@@ -24,5 +14,5 @@ esphome-k8s/
 
 ## Links
 
-- Dashboard: https://esphome.spof.local
-- Namespace: `esphome`
+- Dashboard: https://esp.leibold.tech (mTLS)
+- Namespace: `homeassistant`

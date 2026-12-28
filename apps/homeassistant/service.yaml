@@ -9,6 +9,5 @@ spec:
   ports:
     - protocol: TCP
       port: 8123
-      nodePort: 30000
       name: http
-  type: NodePort
+  type: ClusterIP

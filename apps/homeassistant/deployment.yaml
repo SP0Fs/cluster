@@ -6,7 +6,10 @@ metadata:
   name: homeassistant
   namespace: homeassistant
 spec:
-  replicas: 0 # stopped: moving to the NixOS cluster
+  replicas: 1
+  # RWO volume and host port: never run two at once.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: homeassistant
@@ -15,9 +18,10 @@ spec:
       labels:
         app: homeassistant
     spec:
+      # nixos-config opens its ports (8123, discovery) on this node only.
       nodeSelector:
         kubernetes.io/arch: amd64
-        kubernetes.io/hostname: hp-elitedesk
+        kubernetes.io/hostname: fujitsu-esprimo
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       volumes:
@@ -48,11 +52,12 @@ spec:
           name: home-assistant
           resources:
             requests:
-              cpu: "1"
-              memory: "3Gi"
+              # Measured: ~1 GiB, 20m CPU.
+              cpu: 250m
+              memory: 1536Mi
             limits:
               cpu: "2"
-              memory: "6Gi"
+              memory: 3Gi
           volumeMounts:
             - mountPath: "/config"
               name: ha-storage
@@ -62,5 +67,3 @@ spec:
             - containerPort: 8123
               name: http
               protocol: TCP
-          # HACS is already installed on the PVC. To reinstall, exec into the pod:
-          # wget -O - https://get.hacs.xyz | bash -

@@ -18,8 +18,8 @@ The operator scans every workload's images and stores the results as CRDs:
 - `RbacAssessmentReport`, `ClusterComplianceReport` (CIS, NSA), `InfraAssessmentReport`, `SbomReport`
 
 Scan jobs use the built-in Trivy server (`trivy-server` StatefulSet), which holds the
-CVE database once. Each job doesn't download it again. Reports are rescanned every 24h
-(`scannerReportTTL`), and at most 2 scan jobs run at a time.
+CVE database once. Each job doesn't download it again. Images are rescanned weekly
+(`scannerReportTTL`). The limit is one scan job at a time; two can overlap briefly.
 
 ## Dashboard
 

@@ -1,2 +1,14 @@
 crds:
   enabled: true
+
+resources:
+  requests:
+    memory: 64Mi
+cainjector:
+  resources:
+    requests:
+      memory: 64Mi
+webhook:
+  resources:
+    requests:
+      memory: 32Mi

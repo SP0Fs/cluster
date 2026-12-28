@@ -7,11 +7,11 @@ spec:
   project: spof-cluster
   source:
     repoURL: "https://github.com/SP0Fs/cluster.git"
-    targetRevision: main
+    targetRevision: migration/nixos-cluster
     path: apps/esphome
   destination:
     server: "https://kubernetes.default.svc"
-    namespace: esphome
+    namespace: homeassistant
   syncPolicy:
     automated:
       prune: true

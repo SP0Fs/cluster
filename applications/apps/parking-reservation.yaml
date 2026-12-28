@@ -3,23 +3,18 @@ kind: Application
 metadata:
   name: parking-reservation
   namespace: argo-cd
-
 spec:
   project: spof-cluster
-
   source:
-    repoURL: https://github.com/SP0Fs/cluster.git
-    targetRevision: main
+    repoURL: "https://github.com/SP0Fs/cluster.git"
+    targetRevision: migration/nixos-cluster
     path: apps/parking-reservation/resources
-
   destination:
-    server: https://kubernetes.default.svc
+    server: "https://kubernetes.default.svc"
     namespace: parking
-
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
-
     syncOptions:
       - CreateNamespace=true

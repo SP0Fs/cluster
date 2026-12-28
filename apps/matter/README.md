@@ -23,7 +23,7 @@ work without OTBR.
            │ WebSocket, ws://matter-server.matter.svc:5580/ws
            ▼
 ┌──────────────────────┐
-│  Matter Server       │   this repo, ghcr.io/home-assistant-libs/python-matter-server
+│  Matter Server       │   this repo, ghcr.io/matter-js/matterjs-server
 │  (this deployment)   │
 └──────────┬───────────┘
            │ UDP/IPv6, port 5540
@@ -42,16 +42,16 @@ work without OTBR.
 
 - Headless Service on port 5580 (HA connects via DNS)
 - PVC-backed `/data` for fabric state (commissioning credentials, device list)
-- Image pinned to `:stable` (tracks 6.2.x) — pin to a digest in production
+- Image tag `:stable`, not pinned
 - 1 replica with `Recreate` strategy (stateful fabric)
 - `readOnlyRootFilesystem: true` + dropped capabilities + non-root UID
-- No mTLS (matches the cluster's general posture — no secrets in git)
+- No login and no Ingress: only reachable inside the LAN and the cluster
 
 ## Links
 
 - WebSocket URL (for HA Matter config): `ws://matter-server.matter.svc:5580/ws`
 - HA Matter docs: https://www.home-assistant.io/integrations/matter/
-- Matter Server upstream: https://github.com/home-assistant-libs/python-matter-server
+- Matter Server upstream: https://github.com/matter-js/matterjs-server
 - Namespace: `matter`
 
 ## Setup (HA side, after this deploys)
@@ -61,7 +61,7 @@ work without OTBR.
    discovers this server automatically. If not, click "Manual setup" and
    enter `ws://matter-server.matter.svc:5580/ws`.
 3. **Settings → Devices & Services → Thread** — HA should auto-discover the
-   OTBR at `hp-elitedesk` via `_meshcop._udp.local.` mDNS. Click Configure
+   OTBR at `fujitsu-esprimo` via `_meshcop._udp.local.` mDNS. Click Configure
    to import the Thread dataset. Confirm the network name matches what
    OTBR reports (`Home` by default).
 4. **Settings → Devices & Services → Matter → Add Device** — scan the

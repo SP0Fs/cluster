@@ -9,7 +9,7 @@ spec:
   selector:
     matchLabels:
       app: zigbee2mqtt
-  replicas: 0 # stopped: moving to the NixOS cluster
+  replicas: 1
   strategy:
     type: Recreate
   template:
@@ -25,6 +25,7 @@ spec:
             limits:
               akri.sh/akri-zigbee-usb: "1"
             requests:
+              memory: 160Mi
               akri.sh/akri-zigbee-usb: "1"
           env:
             - name: "ZIGBEE2MQTT_DATA"
