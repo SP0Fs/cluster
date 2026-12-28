@@ -13,8 +13,6 @@ spec:
       recurse: true
       jsonnet: {}
       include: "*.yaml"
-      # Not activated on this cluster yet; remove this line to do so.
-      exclude: "infra/trivy.yaml"
   destination:
     server: https://kubernetes.default.svc
     namespace: argo-cd

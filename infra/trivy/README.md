@@ -19,7 +19,7 @@ The operator scans every workload's images and stores the results as CRDs:
 
 Scan jobs use the built-in Trivy server (`trivy-server` StatefulSet), which holds the
 CVE database once. Each job doesn't download it again. Reports are rescanned every 24h
-(`scannerReportTTL`), and at most 2 scan jobs run at a time.
+(`scannerReportTTL`), and one scan job runs at a time.
 
 ## Dashboard
 

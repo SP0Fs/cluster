@@ -4,13 +4,23 @@
 # (values-dashboard.yaml). Prometheus metrics stay on for a later Grafana.
 
 operator:
-  # 2 nodes with 4 cores each: don't run 10 scan jobs at once (chart default).
-  scanJobsConcurrentLimit: 2
+  # One at a time (chart default: 10): scans unpack whole images, and etcd shares
+  # the disk.
+  scanJobsConcurrentLimit: 1
   # Scan jobs ask one in-cluster Trivy server (StatefulSet trivy-server, PVC on
   # the default StorageClass) instead of each job downloading the CVE database.
   builtInTrivyServer: true
   # First scans of large images (HA, esphome) can exceed the 5m default.
   scanJobTimeout: 10m
+
+# Not on rpi3b-marc (arm64): no memory to spare.
+nodeSelector:
+  kubernetes.io/arch: amd64
+trivyOperator:
+  scanJobNodeSelector:
+    kubernetes.io/arch: amd64
+nodeCollector:
+  excludeNodes: kubernetes.io/arch=arm64
 
 # Measure after the first full scan and tighten.
 resources:

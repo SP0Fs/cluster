@@ -25,7 +25,6 @@
 - [ ] Set up Vault for additional secret management
 - [ ] Add network policies to all namespaces
 - [ ] Implement service mesh (Istio/Linkerd) for observability
-- [ ] Activate Trivy on this cluster (`exclude` in `applications/root-application.yaml`)
 
 ## Ideas
 
