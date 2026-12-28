@@ -11,6 +11,8 @@
   `pg_dumpall` or CNPG's `bootstrap.initdb.import`.
 - [ ] Pin images that follow `latest`, `stable` or no tag (Home Assistant, Matter, OpenThread,
   ESPHome, SparkyFitness, Your Spotify, mongo-express)
+- [ ] Update Mosquitto (1.6.12 is from 2020; the chart brings nothing newer)
+- [ ] Give Your Spotify its own MongoDB user instead of the admin account
 
 ## Medium Priority
 
@@ -19,6 +21,9 @@
 - [ ] Configure Loki for log aggregation
 - [ ] Set up alerting with Alertmanager
 - [ ] Document backup/restore procedures
+- [ ] Liveness/readiness probes where they are missing (Home Assistant, Zigbee2MQTT, OpenThread,
+  ESPHome, Pi-hole, SparkyFitness, Your Spotify, mongo-express)
+- [ ] Akri images follow `latest` (`useLatestContainers`)
 
 ## Low Priority
 

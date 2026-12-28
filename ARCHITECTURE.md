@@ -37,6 +37,7 @@ LAN      -> MetalLB IP -----------------------------------------> Service -> Pod
 | 192.168.178.128 | Pi-hole (DNS, web UI) |
 | 192.168.178.130 | Home Assistant |
 | 192.168.178.131 | mongo-express |
+| 192.168.179.8 | Pi-hole of the other network, prepared for c-nuc7 |
 
 | Host | App | Client certificate |
 |---|---|---|

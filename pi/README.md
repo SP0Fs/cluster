@@ -8,7 +8,7 @@ configured in the nixos-config repo (`hosts/server/rpi3b-marc`).
   scheduler (they need more memory than the Pi has). Its role in
   `kubectl get nodes` is `etcd`.
 - No taint. The kubelet reserves 450 Mi for k3s and the OS, which leaves about
-  45 Mi of memory requests after Cilium. Pods that request more stay on the
+  25 Mi of memory requests after Cilium and Akri. Pods that request more stay on the
   other nodes. **Pods without a memory request can still land here**, so set one.
 - Longhorn and MetalLB run on amd64 nodes only (`infra/longhorn`,
   `infra/metallb`). Longhorn applies its selector to the CSI plugin and the

@@ -45,7 +45,7 @@ work without OTBR.
 - Image tag `:stable`, not pinned
 - 1 replica with `Recreate` strategy (stateful fabric)
 - `readOnlyRootFilesystem: true` + dropped capabilities + non-root UID
-- No mTLS (matches the cluster's general posture — no secrets in git)
+- No login and no Ingress: only reachable inside the LAN and the cluster
 
 ## Links
 

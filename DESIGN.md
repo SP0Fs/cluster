@@ -22,6 +22,7 @@
   pod can land on the Raspberry Pi, which has no room for it.
 - **`strategy: Recreate`** for a Deployment with a `ReadWriteOnce` volume.
 - **Pin a pod to a node only for a reason that is written next to it** (USB device,
-  Thread network). Otherwise select the zone.
+  Thread network). Otherwise select the zone,
+  and `kubernetes.io/arch: amd64` if the image has no arm64 version.
 - **Block style YAML** (`requests:` / `memory: 32Mi`), not `{memory: 32Mi}`.
 - **Comments explain why**, not what.

@@ -8,8 +8,7 @@ MQTT message broker for IoT and messaging.
 
 ## Usage
 
-- Used by zigbee2mqtt, esphome, and other IoT services
-- MQTT over TLS supported
+- Used by Zigbee2MQTT and Home Assistant, inside the cluster only (ClusterIP)
 
 ## Links
 
