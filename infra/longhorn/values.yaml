@@ -13,6 +13,9 @@ defaultSettings:
   # Spread the replicas of zone-independent volumes (class `longhorn`) over both sites
   # once the nuc joins. longhorn-<zone> volumes stay in their zone.
   replicaAutoBalance: best-effort
+  # etcd shares the disk with the replicas. Five parallel rebuilds (the default)
+  # starve it and k3s restarts.
+  concurrentReplicaRebuildPerNodeLimit: 1
 
 # Required with Argo CD: the job is a Helm upgrade hook and would block the first sync.
 preUpgradeChecker:
