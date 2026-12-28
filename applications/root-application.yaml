@@ -15,7 +15,7 @@ spec:
       # Migration: only the files listed here are active on the new cluster.
       # Activate an app = add its path here AND set its targetRevision(s) for
       # SP0Fs/cluster.git to migration/nixos-cluster, in one commit.
-      include: "{root-application.yaml,apps/esphome.yaml,apps/homeassistant.yaml,apps/matter.yaml,apps/mongodb.yaml,apps/mosquitto.yaml,apps/openthread.yaml,apps/paperless.yaml,apps/parking-reservation.yaml,apps/pihole.yaml,apps/postgres.yaml,apps/sparky-fitness.yaml,apps/your-spotify.yaml,apps/zigbee2mqtt.yaml,infra/akri.yaml,infra/argo-cd.yaml,infra/cert-manager.yaml,infra/cilium.yaml,infra/longhorn.yaml,infra/metallb.yaml,infra/sealed-secrets-web.yaml,infra/sealed-secrets.yaml,infra/traefik.yaml,migration-volumes.yaml}"
+      include: "{root-application.yaml,apps/esphome.yaml,apps/homeassistant.yaml,apps/matter.yaml,apps/mongodb.yaml,apps/mosquitto.yaml,apps/openthread.yaml,apps/paperless.yaml,apps/parking-reservation.yaml,apps/pihole.yaml,apps/postgres.yaml,apps/sparky-fitness.yaml,apps/your-spotify.yaml,apps/zigbee2mqtt.yaml,infra/akri.yaml,infra/argo-cd.yaml,infra/cert-manager.yaml,infra/cilium.yaml,infra/longhorn.yaml,infra/metallb.yaml,infra/sealed-secrets-web.yaml,infra/sealed-secrets.yaml,infra/traefik.yaml}"
   destination:
     server: https://kubernetes.default.svc
     namespace: argo-cd
