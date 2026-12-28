@@ -10,7 +10,7 @@ metadata:
   labels:
     app: pihole
 spec:
-  replicas: 2 # one per network
+  replicas: 1 # chris only; the marc Pi-hole moved to the NixOS cluster
   strategy:
     rollingUpdate:
       maxSurge: 0 # a surge pod could never schedule (anti-affinity)
@@ -29,7 +29,9 @@ spec:
             nodeSelectorTerms:
               - matchExpressions:
                   - key: topology.kubernetes.io/zone
-                    operator: Exists
+                    operator: In
+                    values:
+                      - chris
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             - topologyKey: topology.kubernetes.io/zone
