@@ -39,7 +39,8 @@ longhornManager:
   nodeSelector:
     kubernetes.io/arch: amd64
   resources:
-    requests: {memory: 192Mi}
+    requests:
+      memory: 192Mi
 longhornDriver:
   nodeSelector:
     kubernetes.io/arch: amd64

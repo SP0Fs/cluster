@@ -17,18 +17,27 @@ hubble:
   relay:
     enabled: true
     resources:
-      requests: {cpu: 10m, memory: 32Mi}
-      limits: {memory: 128Mi}
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
   ui:
     enabled: true
     frontend:
       resources:
-        requests: {cpu: 5m, memory: 16Mi}
-        limits: {memory: 64Mi}
+        requests:
+          cpu: 5m
+          memory: 16Mi
+        limits:
+          memory: 64Mi
     backend:
       resources:
-        requests: {cpu: 5m, memory: 32Mi}
-        limits: {memory: 128Mi}
+        requests:
+          cpu: 5m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
     ingress:
       enabled: true
       className: traefik
@@ -52,13 +61,16 @@ kubeProxyReplacement: false
 operator:
   replicas: 1
   resources:
-    requests: {memory: 64Mi}
+    requests:
+      memory: 64Mi
 routingMode: tunnel
 tunnelProtocol: vxlan
 
 # Memory requests: measured on 2026-12-28 plus some headroom, so the scheduler sees the real need.
 resources:
-  requests: {memory: 320Mi}
+  requests:
+    memory: 320Mi
 envoy:
   resources:
-    requests: {memory: 48Mi}
+    requests:
+      memory: 48Mi

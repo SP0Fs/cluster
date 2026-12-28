@@ -1,28 +1,35 @@
 # Memory requests: measured on 2026-12-28 plus some headroom, so the scheduler sees the real need.
 controller:
   resources:
-    requests: {memory: 64Mi}
+    requests:
+      memory: 64Mi
 # Not on rpi3b-marc (arm64): two announcers are enough, its memory is not.
 speaker:
   nodeSelector:
     kubernetes.io/arch: amd64
   resources:
-    requests: {memory: 64Mi}
+    requests:
+      memory: 64Mi
 frr-k8s:
   frrk8s:
     nodeSelector:
       kubernetes.io/arch: amd64
     resources:
-      requests: {memory: 32Mi}
+      requests:
+        memory: 32Mi
     frr:
       resources:
-        requests: {memory: 48Mi}
+        requests:
+          memory: 48Mi
     reloader:
       resources:
-        requests: {memory: 8Mi}
+        requests:
+          memory: 8Mi
     frrMetrics:
       resources:
-        requests: {memory: 32Mi}
+        requests:
+          memory: 32Mi
     frrStatus:
       resources:
-        requests: {memory: 24Mi}
+        requests:
+          memory: 24Mi
