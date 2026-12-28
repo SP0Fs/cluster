@@ -19,10 +19,10 @@ spec:
         valueFiles:
           - $values/infra/akri/values.yaml
     - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: migration/nixos-cluster
+      targetRevision: main
       ref: values
     - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: migration/nixos-cluster
+      targetRevision: main
       path: infra/akri/resources
       directory:
         recurse: true # crds/
