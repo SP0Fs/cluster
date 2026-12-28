@@ -16,6 +16,9 @@ defaultSettings:
   # etcd shares the disk with the replicas. Five parallel rebuilds (the default)
   # starve it and k3s restarts.
   concurrentReplicaRebuildPerNodeLimit: 1
+  # Not on rpi3b-marc (arm64): too little memory, and replicas would wear out
+  # its SD card.
+  systemManagedComponentsNodeSelector: kubernetes.io/arch:amd64
   # Name says limits, but requests work too. Only the CSI parts: Longhorn has no
   # memory setting for the instance-manager and engine-image pods.
   systemManagedCSIComponentsResourceLimits: >-
@@ -33,5 +36,13 @@ preUpgradeChecker:
 
 # Memory requests: measured on 2026-12-28 plus some headroom, so the scheduler sees the real need.
 longhornManager:
+  nodeSelector:
+    kubernetes.io/arch: amd64
   resources:
     requests: {memory: 192Mi}
+longhornDriver:
+  nodeSelector:
+    kubernetes.io/arch: amd64
+longhornUI:
+  nodeSelector:
+    kubernetes.io/arch: amd64

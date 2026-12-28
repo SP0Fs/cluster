@@ -2,11 +2,16 @@
 controller:
   resources:
     requests: {memory: 64Mi}
+# Not on rpi3b-marc (arm64): two announcers are enough, its memory is not.
 speaker:
+  nodeSelector:
+    kubernetes.io/arch: amd64
   resources:
     requests: {memory: 64Mi}
 frr-k8s:
   frrk8s:
+    nodeSelector:
+      kubernetes.io/arch: amd64
     resources:
       requests: {memory: 32Mi}
     frr:

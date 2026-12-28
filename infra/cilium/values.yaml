@@ -45,7 +45,9 @@ hubble:
 ipam:
   mode: kubernetes
 k8sServiceHost: 127.0.0.1
-k8sServicePort: 6443
+# k3s answers on 6444 on every kind of node: the API server itself on
+# fujitsu-esprimo and hp, the load balancer to both on rpi3b-marc.
+k8sServicePort: 6444
 kubeProxyReplacement: false
 operator:
   replicas: 1
