@@ -1,5 +1,5 @@
 # Identical to what cilium-install.service in nixos-config sets, plus what the
-# cilium CLI detected. Keep both in step.
+# cilium CLI detected and Hubble. Keep the network settings in step.
 bpf:
   masquerade: false
 cluster:
@@ -7,6 +7,41 @@ cluster:
 encryption:
   enabled: true
   type: wireguard
+hubble:
+  tls:
+    auto:
+      # Argo CD renders the chart without cluster access, so the default method
+      # makes a new CA every time and Relay and the agents stop trusting each
+      # other. This job signs with the CA that is already in the cluster.
+      method: cronJob
+  relay:
+    enabled: true
+    resources:
+      requests: {cpu: 10m, memory: 32Mi}
+      limits: {memory: 128Mi}
+  ui:
+    enabled: true
+    frontend:
+      resources:
+        requests: {cpu: 5m, memory: 16Mi}
+        limits: {memory: 64Mi}
+    backend:
+      resources:
+        requests: {cpu: 5m, memory: 32Mi}
+        limits: {memory: 128Mi}
+    ingress:
+      enabled: true
+      className: traefik
+      annotations:
+        cert-manager.io/cluster-issuer: ca-issuer
+        traefik.ingress.kubernetes.io/router.tls.options: traefik_mtls@kubernetescrd
+        traefik.ingress.kubernetes.io/router.middlewares: traefik_web-defaults@kubernetescrd
+      hosts:
+        - hubble.leibold.tech
+      tls:
+        - hosts:
+            - hubble.leibold.tech
+          secretName: hubble-ui-certs
 ipam:
   mode: kubernetes
 k8sServiceHost: 127.0.0.1
