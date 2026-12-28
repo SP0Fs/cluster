@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/name: paperless
 spec:
   replicas: 1
-  # Single instance with an RWO volumes: never run two at once.
+  # Single instance with RWO volumes: never run two at once.
   strategy:
     type: Recreate
   selector:

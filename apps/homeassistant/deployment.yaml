@@ -51,7 +51,7 @@ spec:
           name: home-assistant
           resources:
             requests:
-              # Measured ~1 GiB / 20m; the old 3Gi / 1 CPU would starve this small node.
+              # Measured: ~1 GiB, 20m CPU.
               cpu: 250m
               memory: 1536Mi
             limits:

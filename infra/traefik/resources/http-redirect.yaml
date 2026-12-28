@@ -2,8 +2,6 @@
 #
 # Needed because Traefik only builds TLS routers for Ingresses with spec.tls, so no
 # app router ever sees plain HTTP (web-defaults' redirect-https alone never fires).
-# Hosts still on nginx get the same redirect nginx gave them; their https request is
-# then passed through to nginx (nginx-fallback.yaml).
 #
 # Lowest priority: cert-manager's HTTP-01 solver Ingresses (class traefik, rule
 # Host + Path /.well-known/acme-challenge/<token>) outrank it, so challenges are

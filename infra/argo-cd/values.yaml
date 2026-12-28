@@ -1,5 +1,3 @@
-# New cluster (NixOS, fujitsu-esprimo). The old cluster keeps running with the
-# values.yaml on main.
 crds:
   install: true
   # Deleting the CRDs would delete every Application.
@@ -8,7 +6,7 @@ crds:
 createClusterRoles: true
 createAggregateRoles: true
 
-# One node for now: single replicas. Raise once hp has joined.
+# Single replicas: the nodes are small, and apps keep running while Argo CD restarts.
 server:
   resources:
     requests:

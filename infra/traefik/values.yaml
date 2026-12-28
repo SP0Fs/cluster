@@ -1,8 +1,9 @@
 # Traefik replaces the retired community ingress-nginx controller.
-# Migration plan: docs/plans/2026-11-20-traefik-migration.md
+# Background: docs/plans/2026-11-20-traefik-migration.md
 
 deployment:
-  # One node for now; back to 2 once hp has joined.
+  # The router forwards to fujitsu-esprimo only, so a second pod on hp would only
+  # help together with a shared IP.
   replicas: 1
 
 # Only nodes on the LAN the router forwards to, one pod per node.
@@ -55,8 +56,7 @@ providers:
 
 ports:
   web:
-    # Same NodePorts as on the old cluster, which stays the front door until the
-    # router's port-forward 80/443 points here.
+    # The router forwards port 80 here and 443 to 30443.
     nodePort: 30080
     http:
       # Reject encoded characters that no app needs and that backends may
@@ -109,8 +109,8 @@ resources:
   limits:
     memory: 256Mi
 
-# Access log only for failed requests (debugging the migration without
-# logging every request). Request headers are dropped by default.
+# Access log only for failed requests (enough for
+# debugging without logging every request). Request headers are dropped by default.
 accessLog:
   enabled: true
   filters:

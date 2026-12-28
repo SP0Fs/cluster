@@ -1,7 +1,7 @@
 # data:  search index, ML classifier, logs. Rebuildable from the DB + media.
 # files: the documents (media), the consume inbox and exports, via subPaths.
-# Both use the zone-independent class: replicated across both sites (nuc = other
-# site), at the price of writes waiting for the VPN. The database is in postgres.
+# Both use the zone-independent class, so a replica can move to another site once a
+# node joins there. The database is in postgres.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

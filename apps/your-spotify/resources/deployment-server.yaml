@@ -48,13 +48,13 @@ spec:
                   key: JWT_SECRET
 
             - name: MONGO_USER
-              valueFrom: 
+              valueFrom:
                 secretKeyRef:
                   name: mongodb-root-user
                   key: MONGO_INITDB_ROOT_USERNAME
 
             - name: MONGO_PASSWORD
-              valueFrom: 
+              valueFrom:
                 secretKeyRef:
                   name: mongodb-root-user
                   key: MONGO_INITDB_ROOT_PASSWORD

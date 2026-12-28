@@ -1,5 +1,4 @@
-# Pi-hole of the marc network. The chris one stays on the old cluster until the
-# nuc joins; it then gets its own Deployment and volume (longhorn-chris).
+# Pi-hole of the marc network. The chris one runs on c-nuc7's own cluster (nuc/).
 # The API server copies topology.kubernetes.io/zone from the node onto the pod
 # (PodTopologyLabelsAdmission); the Service selects on it.
 apiVersion: apps/v1

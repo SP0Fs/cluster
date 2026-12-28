@@ -11,7 +11,7 @@ defaultSettings:
   # Nothing else lives on that LV.
   storageReservedPercentageForDefaultDisk: 0
   # Spread the replicas of zone-independent volumes (class `longhorn`) over both sites
-  # once the nuc joins. longhorn-<zone> volumes stay in their zone.
+  # if a node of the other site joins. longhorn-<zone> volumes stay in their zone.
   replicaAutoBalance: best-effort
   # etcd shares the disk with the replicas. Five parallel rebuilds (the default)
   # starve it and k3s restarts.
