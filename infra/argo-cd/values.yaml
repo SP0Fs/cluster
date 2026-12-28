@@ -28,7 +28,6 @@ configs:
     # Traefik terminates TLS (and checks the client certificate); plain HTTP inside the cluster.
     server.insecure: true
 
-# Memory requests: measured on 2026-12-28 plus some headroom, so the scheduler sees the real need.
 controller:
   resources:
     requests:

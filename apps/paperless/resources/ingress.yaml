@@ -1,5 +1,4 @@
-# Born on Traefik (no nginx passthrough entry needed): Traefik terminates TLS + mTLS.
-# HTTP-01 challenges are Traefik-class Ingresses too (infra/cert-manager/resources/issuer.yaml);
+# HTTP-01 challenges are Traefik-class Ingresses (infra/cert-manager/resources/issuer.yaml);
 # their longer Path rule outranks this router on :80, so the redirect doesn't catch them.
 apiVersion: networking.k8s.io/v1
 kind: Ingress

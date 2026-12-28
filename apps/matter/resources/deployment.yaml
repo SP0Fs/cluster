@@ -25,8 +25,7 @@ spec:
       # (mesh-local prefixes like fd74:ce3d:... or fd40:3d95:...); the
       # only path from this pod to those addresses is via OTBR's wpan0
       # + eth0 routes, which exist on the OTBR node. Without this
-      # nodeSelector Matter Server ends up on c-nuc7 (the kube-scheduler
-      # picks any node with capacity), gets "Network is unreachable" when
+      # nodeSelector Matter Server can end up on any other node, gets "Network is unreachable" when
       # it tries to commission Thread devices, and the Matter fabric
       # can't grow.
       #

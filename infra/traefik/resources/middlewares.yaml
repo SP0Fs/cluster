@@ -1,6 +1,6 @@
 # Shared middlewares, referenced from Ingresses as traefik_<name>@kubernetescrd.
 #
-# Every migrated Ingress gets the chain:
+# Every Ingress gets the chain:
 #   traefik.ingress.kubernetes.io/router.middlewares: traefik_web-defaults@kubernetescrd
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
@@ -13,7 +13,7 @@ spec:
       - name: redirect-https
       - name: security-headers
 ---
-# HTTP -> HTTPS (replaces nginx's default ssl-redirect for TLS Ingresses).
+# HTTP -> HTTPS.
 # redirectScheme is a no-op for requests that already arrive over HTTPS.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware

@@ -8,21 +8,15 @@ ingress:
     traefik.ingress.kubernetes.io/router.tls.options: traefik_mtls@kubernetescrd
     traefik.ingress.kubernetes.io/router.middlewares: traefik_web-defaults@kubernetescrd
   hosts:
-    # - host: sealed-secrets.spof.tech
-    #   paths:
-    #     - path: /
-    #       pathType: Prefix
     - host: sealed-secrets.leibold.tech
       paths:
         - path: /
           pathType: Prefix
   tls:
     - hosts:
-        # - sealed-secrets.spof.tech
         - sealed-secrets.leibold.tech
       secretName: sealed-secrets-web-certs
 
-# Memory requests: measured on 2026-12-28 plus some headroom, so the scheduler sees the real need.
 resources:
   requests:
     memory: 80Mi

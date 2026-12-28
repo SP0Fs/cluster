@@ -3,7 +3,7 @@
 #
 #   sudo bash nuc.sh prepare    download everything, nothing changes
 #   sudo bash nuc.sh switch     the change itself (DNS is off for a few minutes)
-#   sudo bash nuc.sh rollback   back to the old cluster (while hp still runs)
+#   sudo bash nuc.sh rollback   back to the old cluster (gone since 2026-12-28)
 #
 # Nothing is deleted: the old k3s state is moved to *.old-agent. /mnt and
 # Docker are not touched.
