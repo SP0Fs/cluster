@@ -18,6 +18,9 @@ spec:
       containers:
         - name: mongo-express
           image: mongo-express
+          resources:
+            requests:
+              memory: 64Mi
           ports:
             - containerPort: 8081
           env:

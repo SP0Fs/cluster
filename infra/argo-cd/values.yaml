@@ -10,6 +10,8 @@ createAggregateRoles: true
 
 # One node for now: single replicas. Raise once hp has joined.
 server:
+  resources:
+    requests: {memory: 64Mi}
   ingress:
     enabled: true
     ingressClassName: traefik
@@ -26,3 +28,23 @@ configs:
   params:
     # Traefik terminates TLS (and checks the client certificate); plain HTTP inside the cluster.
     server.insecure: true
+
+# Memory requests: measured on 2026-12-28 plus some headroom, so the scheduler sees the real need.
+controller:
+  resources:
+    requests: {memory: 384Mi}
+repoServer:
+  resources:
+    requests: {memory: 128Mi}
+applicationSet:
+  resources:
+    requests: {memory: 48Mi}
+notifications:
+  resources:
+    requests: {memory: 48Mi}
+dex:
+  resources:
+    requests: {memory: 48Mi}
+redis:
+  resources:
+    requests: {memory: 32Mi}

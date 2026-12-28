@@ -49,5 +49,14 @@ k8sServicePort: 6443
 kubeProxyReplacement: false
 operator:
   replicas: 1
+  resources:
+    requests: {memory: 64Mi}
 routingMode: tunnel
 tunnelProtocol: vxlan
+
+# Memory requests: measured on 2026-12-28 plus some headroom, so the scheduler sees the real need.
+resources:
+  requests: {memory: 320Mi}
+envoy:
+  resources:
+    requests: {memory: 48Mi}

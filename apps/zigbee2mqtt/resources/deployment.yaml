@@ -25,6 +25,7 @@ spec:
             limits:
               akri.sh/akri-zigbee-usb: "1"
             requests:
+              memory: 160Mi
               akri.sh/akri-zigbee-usb: "1"
           env:
             - name: "ZIGBEE2MQTT_DATA"

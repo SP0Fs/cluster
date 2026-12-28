@@ -1,0 +1,23 @@
+# Memory requests: measured on 2026-12-28 plus some headroom, so the scheduler sees the real need.
+controller:
+  resources:
+    requests: {memory: 64Mi}
+speaker:
+  resources:
+    requests: {memory: 64Mi}
+frr-k8s:
+  frrk8s:
+    resources:
+      requests: {memory: 32Mi}
+    frr:
+      resources:
+        requests: {memory: 48Mi}
+    reloader:
+      resources:
+        requests: {memory: 8Mi}
+    frrMetrics:
+      resources:
+        requests: {memory: 32Mi}
+    frrStatus:
+      resources:
+        requests: {memory: 24Mi}

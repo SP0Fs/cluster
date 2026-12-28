@@ -16,7 +16,22 @@ defaultSettings:
   # etcd shares the disk with the replicas. Five parallel rebuilds (the default)
   # starve it and k3s restarts.
   concurrentReplicaRebuildPerNodeLimit: 1
+  # Name says limits, but requests work too. Only the CSI parts: Longhorn has no
+  # memory setting for the instance-manager and engine-image pods.
+  systemManagedCSIComponentsResourceLimits: >-
+    {"csi-attacher":{"requests":{"memory":"32Mi"}},
+    "csi-provisioner":{"requests":{"memory":"32Mi"}},
+    "csi-resizer":{"requests":{"memory":"32Mi"}},
+    "csi-snapshotter":{"requests":{"memory":"32Mi"}},
+    "longhorn-csi-plugin":{"requests":{"memory":"32Mi"}},
+    "node-driver-registrar":{"requests":{"memory":"16Mi"}},
+    "longhorn-liveness-probe":{"requests":{"memory":"16Mi"}}}
 
 # Required with Argo CD: the job is a Helm upgrade hook and would block the first sync.
 preUpgradeChecker:
   jobEnabled: false
+
+# Memory requests: measured on 2026-12-28 plus some headroom, so the scheduler sees the real need.
+longhornManager:
+  resources:
+    requests: {memory: 192Mi}
