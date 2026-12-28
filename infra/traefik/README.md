@@ -1,7 +1,7 @@
 # Traefik
 
 Ingress controller replacing the retired community ingress-nginx.
-Migration plan and annotation mapping: [docs/plans/2026-11-20-traefik-migration.md](../../docs/plans/2026-11-20-traefik-migration.md).
+Background and annotation mapping: [docs/plans/2026-11-20-traefik-migration.md](../../docs/plans/2026-11-20-traefik-migration.md).
 
 ## Layout
 
@@ -17,7 +17,7 @@ infra/traefik/
 
 ## Exposure
 
-- NodePort `30080` (HTTP) / `30443` (HTTPS) on nodes in zone `marc`, one pod per node (1 replica until hp has joined).
+- NodePort `30080` (HTTP) / `30443` (HTTPS) on nodes in zone `marc`, one replica; the router forwards to fujitsu-esprimo.
 - IngressClass `traefik` (not the default).
 
 ## Using it from an Ingress

@@ -1,71 +1,23 @@
 # SP0Fs Cluster
 
-Kubernetes cluster management monorepo for the SP0Fs home lab.
-
-## Overview
-
-This repository consolidates all Kubernetes manifests, configurations, and documentation for the SP0Fs cluster into a single source of truth.
-
-## Repository Structure
+Everything that runs on the SP0Fs home lab Kubernetes cluster. Argo CD keeps the
+cluster in step with this repository.
 
 ```
-cluster/
-├── README.md           # This file
-├── ARCHITECTURE.md     # System architecture
-├── DESIGN.md           # Design decisions
-├── CONTRIBUTING.md     # Contribution guidelines
-├── apps/               # Application workloads
-│   ├── homeassistant/  # Home automation
-│   ├── postgres/       # PostgreSQL database
-│   ├── mongodb/        # MongoDB database
-│   ├── zigbee2mqtt/    # Zigbee bridge
-│   ├── mosquitto/      # MQTT broker
-│   ├── myspotify/      # Spotify tracker
-│   ├── pihole/         # DNS ad blocker
-│   ├── esphome/        # ESP device management
-│   └── bezel/          # Digital signage
-├── infra/              # Infrastructure components
-│   ├── argo-cd/         # GitOps controller
-│   ├── ingress-nginx/  # Ingress controller
-│   ├── metallb/        # Load balancer
-│   ├── cert-manager/   # TLS certificates
-│   ├── sealed-secrets/       # Secret management
-│   ├── sealed-secrets-web/   # Sealed Secrets UI
-│   ├── akri/           # Resource discovery
-│   ├── trivy/          # Vulnerability scanner
-│   └── nfs-provisioner/       # NFS storage
-└── sectors/            # Cross-cutting concerns
-    ├── networking/      # Network policies, DNS
-    ├── storage/         # Storage classes, PVCs
-    └── security/        # RBAC, security policies
+applications/   One Argo CD Application per component; root-application.yaml finds them
+apps/           Workloads (Home Assistant, Paperless, Pi-hole, ...)
+infra/          What the workloads need (network, storage, certificates, ...)
+nuc/            c-nuc7: a separate one-node cluster, not managed by Argo CD
+pi/             rpi3b-marc, the small third node
+docs/           Plans and research, a record of their time
+archive/        Retired apps, not deployed
 ```
 
-## Quick Start
+The machines themselves (NixOS, k3s, firewall, disks) are configured in the
+`nixos-config` repository.
 
-### Prerequisites
-
-- k3s cluster
-- kubectl configured
-- Argo CD installed by hand with Helm (see `infra/argo-cd/README.md`)
-
-### Deploy an App
-
-```bash
-kubectl apply -k apps/<app-name>/
-```
-
-## Documentation
-
-- [Architecture](ARCHITECTURE.md) - System architecture and topology
-- [Design](DESIGN.md) - Design decisions and rationale
-- [Contributing](CONTRIBUTING.md) - How to contribute
-
-## Cluster Info
-
-- **Cluster**: spof-cluster
-- **Nodes**: 3 (1 control-plane, 2 workers)
-- **GitOps**: Argo CD
-
-## Links
-
-- Argo CD: https://argocd.spof.local
+- [Architecture](ARCHITECTURE.md): nodes, network, storage
+- [Design](DESIGN.md): why it is built this way
+- [Contributing](CONTRIBUTING.md): add or change an app
+- [Bootstrap an empty cluster](infra/argo-cd/README.md)
+- [TODO](TODO.md)

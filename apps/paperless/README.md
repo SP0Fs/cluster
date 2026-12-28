@@ -11,9 +11,9 @@ Document management with OCR: scans/PDFs in, searchable archive out.
 
 | Resource | What |
 |---|---|
-| `deployment.yaml` | Paperless (web UI, Celery worker, consumer, scheduler in one container), pinned to hp-elitedesk |
+| `deployment.yaml` | Paperless (web UI, Celery worker, consumer, scheduler in one container) |
 | `redis.yaml` | Valkey broker for the task queue, no persistence; NetworkPolicy lets only Paperless in |
-| `pvc.yaml` | `paperless-data` (hostPath `/mnt/paperless-data` on hp-elitedesk: index, classifier, logs) and `paperless-nfs` (static PV, pi3 `/ssd/paperless` over **NFSv4**: `media/`, `consume/`, `export/` subPaths; v3 locking is broken, see pvc.yaml) |
+| `pvc.yaml` | `paperless-data` (index, classifier, logs) and `paperless-files` (`media/`, `consume/`, `export/` subPaths), both Longhorn |
 | `ingress.yaml` | Traefik, mTLS + `web-defaults` (http→https redirect, security headers) |
 | `secrets.yaml` | SealedSecret `paperless`: `db-password`, `secret-key` |
 
@@ -61,12 +61,11 @@ kubectl -n paperless create secret generic paperless \
 ## Adding documents
 
 - Web UI upload / drag & drop, or a mobile app that supports client certificates (mTLS).
-- Files dropped into the `consume/` subdirectory of the NFS volume are picked up
-  (polling every 30 s, since inotify doesn't work on NFS).
+- Files dropped into `consume/` on the `paperless-files` volume are picked up.
 - Mail: configure IMAP accounts in the UI (Mail), Paperless fetches them itself.
 
 ## Backup
 
-The documents live in `media/` on NFS, the metadata in Postgres. For a portable,
+The documents live in `media/` on the `paperless-files` volume, the metadata in Postgres. For a portable,
 self-contained backup: `kubectl -n paperless exec deploy/paperless -- document_exporter ../export`
 (writes to the `export/` subPath).

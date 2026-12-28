@@ -1,161 +1,79 @@
 # Architecture
 
-## Overview
+## Nodes
 
-The SP0Fs cluster is a self-hosted Kubernetes (k3s) cluster running on a mix of physical hardware, providing home automation, messaging, development infrastructure, and media services.
+k3s with embedded etcd on NixOS. The three etcd members keep a quorum when one of
+them fails.
 
-## Cluster Topology
+| Node | Hardware | Role | Runs |
+|---|---|---|---|
+| `fujitsu-esprimo` (192.168.178.98) | i3-3220, 8 GB | control plane, etcd | apps; both USB radios (Zigbee, Thread) |
+| `hp` (192.168.178.99) | i5-4570S, 12 GB | control plane, etcd | apps |
+| `rpi3b-marc` (192.168.178.37) | Raspberry Pi 3B+, 1 GB | etcd only | third vote, see [pi/](pi/README.md) |
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        SP0Fs Cluster                           │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐          │
-│  │ hp-elitedesk │  │    c-nuc7    │  │     rpi3     │          │
-│  │  (control)   │  │   (worker)   │  │   (worker)   │          │
-│  │ 192.168.178  │  │ 192.168.179  │  │ 192.168.178  │          │
-│  └──────┬───────┘  └──────┬───────┘  └──────────────┘          │
-│         │                 │                                    │
-│         └────────────┬────┘                                    │
-│                      │                                         │
-│              ┌───────▼───────┐                                 │
-│              │  k3s network  │                                 │
-│              └───────┬───────┘                                 │
-│                      │                                         │
-│  ┌───────────────────┼───────────────────────────────────┐      │
-│  │              Namespaces                               │      │
-│  ├─────────────┬─────────────┬─────────────────────────┤      │
-│  │   APPS      │   INFRA      │   SYSTEM               │      │
-│  ├─────────────┼─────────────┼─────────────────────────┤      │
-│  │ homeassistant│ metallb     │ kube-system            │      │
-│  │ postgres     │ ingress-nginx│ argo-cd                │      │
-│  │              │ cert-manager│ kube-node-lease        │      │
-│  │ mongodb      │ argo-cd     │                        │      │
-│  │ zigbee2mqtt │ nfs-provisioner                      │      │
-│  │ mosquitto    │ sealed-secrets                      │      │
-│  │ myspotify    │ trivy        │                       │      │
-│  │ pihole       │ akri         │                       │      │
-│  │ esphome      │             │                        │      │
-│  │ bezel        │             │                        │      │
-│  └─────────────┴─────────────┴─────────────────────────┘      │
-└─────────────────────────────────────────────────────────────────┘
-```
+All three carry `topology.kubernetes.io/zone=marc`. `c-nuc7` in the other network
+(zone `chris`) is a [cluster of its own](nuc/README.md).
 
-## Network Architecture
+Home Assistant, OpenThread and Matter are pinned to `fujitsu-esprimo`: the last two
+need the Thread radio there. They don't move when that node fails.
+
+## Network
 
 ```
-External Network (192.168.178.0/24)
-        │
-        ├── Metallb (L2) ──── LoadBalancer IPs
-        │
-        ├── Ingress-NGINX ──── HTTP/HTTPS routing
-        │       │
-        │       ├── homeassistant.spof.local
-        │       ├── pihole.spof.local
-        │       └── ...
-        │
-        └── DNS (pihole) ──── Block ads/trackers
+Internet -> router :80/:443 -> Traefik (NodePort 30080/30443) -> Service -> Pod
+LAN      -> MetalLB IP -----------------------------------------> Service -> Pod
 ```
 
-## Component Roles
+| Part | Purpose |
+|---|---|
+| Cilium | Pod network, WireGuard between the nodes; Hubble shows the traffic |
+| Traefik | HTTPS for `*.leibold.tech`; most hosts ask for a client certificate (mTLS) |
+| cert-manager | Certificates over ACME HTTP-01 |
+| MetalLB | Fixed LAN addresses, see below |
 
-### Infrastructure Layer
+| Address | Service |
+|---|---|
+| 192.168.178.128 | Pi-hole (DNS, web UI) |
+| 192.168.178.130 | Home Assistant |
+| 192.168.178.131 | mongo-express |
 
-| Component | Namespace | Purpose |
-|-----------|-----------|---------|
-| **MetalLB** | metallb-system | LoadBalancer IP allocation |
-| **ingress-nginx** | ingress-nginx | HTTP/HTTPS routing |
-| **cert-manager** | cert-manager | Automated TLS certificates |
-| **Argo CD** | argo-cd | GitOps deployment |
-| **Sealed Secrets** | sealed-secrets | Git-safe secret encryption |
-| **Trivy** | trivy-system | Vulnerability scanning |
-| **AKRI** | akri-system | Device discovery |
-| **NFS Provisioner** | nfs-provisioner | Persistent storage |
-
-### Application Layer
-
-| App | Namespace | Purpose | External Access |
-|-----|-----------|---------|-----------------|
-| **Home Assistant** | homeassistant | Home automation hub | homeassistant.spof.local |
-| **PostgreSQL** | postgres | Relational database | Internal only |
-| **MongoDB** | mongodb | Document database | Internal only |
-| **Zigbee2MQTT** | zigbee2mqtt | Zigbee bridge | zigbee2mqtt.spof.local |
-| **Mosquitto** | mosquitto | MQTT broker | Internal only |
-| **ESPHome** | esphome | ESP device management | esphome.spof.local |
-| **Pi-hole** | pihole | DNS ad blocking, one per network (marc-pihole, chris-pihole) | pihole.leibold.tech (marc) |
-| **My Spotify** | your-spotify | Spotify statistics | spotify.spof.local |
-| **Bezel** | bezel | Digital signage | - |
-
-## Data Flow
-
-### External Traffic
-```
-User → DNS (Pi-hole) → External IP → Metallb → Ingress-NGINX → Service → Pod
-                                                              ↓
-                                                      cert-manager (TLS)
-```
-
-### Home Automation
-```
-Zigbee Device → Zigbee Coordinator → zigbee2mqtt → Mosquitto (MQTT)
-                                                       ↓
-                                              Home Assistant → User
-```
+| Host | App | Client certificate |
+|---|---|---|
+| home.leibold.tech | Home Assistant | yes |
+| esp.leibold.tech | ESPHome | yes |
+| z2m.leibold.tech | Zigbee2MQTT | yes |
+| otbr.leibold.tech | OpenThread Border Router | yes |
+| paperless.leibold.tech | Paperless | yes |
+| pihole.leibold.tech | Pi-hole | yes |
+| spotify.leibold.tech | Your Spotify | yes |
+| argocd.leibold.tech | Argo CD | yes |
+| hubble.leibold.tech | Hubble UI | yes |
+| sealed-secrets.leibold.tech | Sealed Secrets UI | yes |
+| sparky.leibold.tech | SparkyFitness | no, the app can't present one |
 
 ## Storage
 
-### Storage Classes
+Longhorn keeps two copies of each volume, one on `fujitsu-esprimo` and one on `hp`.
 
-| Class | Provisioner | Purpose |
-|-------|-------------|---------|
-| **local-path** | rancher.io/local-path | Default (node-local) |
-| **nfs-client** | nfs-subdir-external-provisioner | Shared storage |
+| Class | Used for |
+|---|---|
+| `longhorn-marc` (default) | Everything that stays in this network |
+| `longhorn` | Paperless and SparkyFitness files: not tied to a zone |
+| `longhorn-chris` | Reserved for a node in the other network |
 
-### Persistence Strategy
+Two copies protect against a broken disk, not against deleted data. There are no
+automatic backups yet (see [TODO](TODO.md)).
 
-- **Databases** (PostgreSQL, MongoDB): NFS or local-path with PVC
-- **Config data** (Home Assistant, Zigbee2MQTT): PVC
-- **Ephemeral**: No PVC required
-
-## Security
-
-### Secret Management
-
-- Secrets encrypted with Sealed Secrets
-- Only Sealed Secrets controller can decrypt
-- Sealed secrets committed to Git
-
-### Network Policies
-
-- Default deny all
-- Explicit allow rules per namespace
-- Ingress via ingress-nginx only
-
-### Vulnerability Management
-
-- Trivy scans images on deploy
-- Regular scanning via Trivy Operator
-
-## GitOps Flow
+## Smart home
 
 ```
-GitHub (this repo)
-       │
-       ↓
-Argo CD (detects changes)
-       │
-       ↓
-Sync Applications
-       │
-       ↓
-Cluster State = Git State
+Zigbee device -> Zigbee2MQTT -> Mosquitto -> Home Assistant
+Thread device -> OpenThread Border Router -> Matter Server -> Home Assistant
 ```
 
-## Hardware
+Akri finds the USB radios and hands each one to its pod.
 
-| Node | Type | Role | Resources |
-|------|------|------|-----------|
-| hp-elitedesk | HP EliteDesk | control-plane | 8GB RAM, i5 |
-| c-nuc7 | Intel NUC | worker | 8GB RAM |
-| rpi3 | Raspberry Pi 3 | worker | 1GB RAM |
+## Secrets
+
+Only SealedSecrets are in git; the controller in the cluster decrypts them. Its
+private keys are not in git: without a copy of them the secrets can't be restored.

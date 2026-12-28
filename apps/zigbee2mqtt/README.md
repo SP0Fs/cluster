@@ -6,14 +6,6 @@ Zigbee bridge for smart home devices.
 
 [Zigbee2MQTT](https://www.zigbee2mqtt.io/) bridges Zigbee devices to MQTT, enabling control of many smart home devices without vendor lock-in.
 
-## Repository Structure
-
-```
-zigbee2mqtt-k8s/
-├── application.yaml  # ArgoCD Application manifest
-└── resources/        # Kubernetes manifests
-```
-
 ## Configuration
 
 - MQTT integration with mosquitto
@@ -22,5 +14,5 @@ zigbee2mqtt-k8s/
 
 ## Links
 
-- UI: https://zigbee2mqtt.spof.local
+- UI: https://z2m.leibold.tech (mTLS)
 - Namespace: `zigbee2mqtt`

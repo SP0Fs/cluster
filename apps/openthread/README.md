@@ -12,10 +12,9 @@ credentials authority.
 
 ## Hardware
 
-- **Radio:** Sonoff ZBDongle-E (Silicon Labs EFR32MG21, VID/PID `10c4:ea60`,
-  product `"Sonoff Zigbee 3.0 USB Dongle Plus V2"`) flashed with OpenThread
-  RCP firmware. Appears at `/dev/ttyUSB1` on `hp-elitedesk`.
-- **Infra interface:** `eno1` on `hp-elitedesk` (the node's LAN NIC).
+- **Radio:** SMLIGHT SLZB-07Mg24 (VID/PID `10c4:ea60`) flashed with OpenThread
+  RCP firmware. Appears at `/dev/ttyUSB1` on `fujitsu-esprimo`.
+- **Infra interface:** `eth0` on `fujitsu-esprimo` (the node's LAN NIC).
 
 The ZBDongle-P at `/dev/ttyUSB0` continues to serve Zigbee2MQTT. The two
 dongles share the same VID/PID (CP210x USB-UART bridge) and are
@@ -24,29 +23,22 @@ distinguished by **device serial** (`ATTRS{serial}`) in the Akri udev rule.
 ## Configuration
 
 - Host network + NET_ADMIN capability (no privileged mode).
-- Thread dataset persisted on the `openthread-data` PVC (NFS, `ssd`
-  storageclass — same pattern as Zigbee2MQTT).
-- Akri `akri-openthread-usb` resource bound to the E dongle (capacity 1).
+- Thread dataset persisted on the `openthread-data` PVC (Longhorn).
+- Akri `akri-openthread-usb` resource bound to the SLZB-07 dongle (capacity 1).
 
 ## Links
 
 - Web UI: https://otbr.leibold.tech (mTLS)
-- REST API (HA Matter integration target): http://hp-elitedesk:8081
+- REST API (HA Matter integration target): http://fujitsu-esprimo:8081
 - Border Agent mDNS: `_meshcop._udp` on the LAN (port 19791)
 - Namespace: `openthread`
 
 ## Host prerequisites
 
-These are configured on `hp-elitedesk` outside of GitOps:
+IP forwarding, router advertisements and the firewall are configured in
+`nixos-config` (`server/smart-home`).
 
-- `/etc/sysctl.d/60-otbr.conf` — IPv4 + IPv6 forwarding enabled
-- `/etc/netplan/99-otbr.yaml` — `accept-ra: true` on `eno1`
-
-Persistent Thread state lives on the `openthread-data` PVC (NFS via `ssd`
-storageclass), so no host directory is needed.
-
-See `docs/plans/2026-09-29-openthread-border-router.md` for the host-setup
-commands.
+Persistent Thread state lives on the `openthread-data` PVC (Longhorn), so no host directory is needed.
 
 ## Research
 
