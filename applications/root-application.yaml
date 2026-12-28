@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: "https://github.com/SP0Fs/cluster.git"
     path: applications
-    targetRevision: migration/nixos-cluster
+    targetRevision: main
     directory:
       recurse: true
       jsonnet: {}

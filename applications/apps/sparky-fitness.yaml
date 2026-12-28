@@ -7,7 +7,7 @@ spec:
   project: spof-cluster
   source:
     repoURL: "https://github.com/SP0Fs/cluster.git"
-    targetRevision: migration/nixos-cluster
+    targetRevision: main
     path: apps/sparky-fitness/resources
   destination:
     server: "https://kubernetes.default.svc"
