@@ -11,7 +11,7 @@ spec:
     path: apps/esphome
   destination:
     server: "https://kubernetes.default.svc"
-    namespace: esphome
+    namespace: homeassistant
   syncPolicy:
     automated:
       prune: true

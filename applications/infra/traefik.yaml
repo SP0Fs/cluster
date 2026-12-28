@@ -30,5 +30,5 @@ spec:
       - CreateNamespace=true
       # Traefik's CRDs are too large for client-side apply's last-applied annotation.
       - ServerSideApply=true
-      # TLSOption / Middleware / IngressRouteTCP in resources/ need the chart's CRDs first.
+      # TLSOption / Middleware / IngressRoute in resources/ need the chart's CRDs first.
       - SkipDryRunOnMissingResource=true
