@@ -16,31 +16,6 @@ spec:
       path: migration/volumes
     - repoURL: "https://github.com/SP0Fs/cluster.git"
       targetRevision: migration/nixos-cluster
-      path: apps/homeassistant
-      directory:
-        include: "volume.yaml"
-    - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: migration/nixos-cluster
-      path: apps/esphome
-      directory:
-        include: "volume.yaml"
-    - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: migration/nixos-cluster
-      path: apps/matter/resources
-      directory:
-        include: "{pvc.yaml,pvc-updates.yaml}"
-    - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: migration/nixos-cluster
-      path: apps/openthread/resources
-      directory:
-        include: "pvc.yaml"
-    - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: migration/nixos-cluster
-      path: apps/zigbee2mqtt/resources
-      directory:
-        include: "pvc.yaml"
-    - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: migration/nixos-cluster
       path: apps/mongodb/resources
       directory:
         include: "volume.yaml"
