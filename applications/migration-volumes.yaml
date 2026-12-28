@@ -14,11 +14,6 @@ spec:
     - repoURL: "https://github.com/SP0Fs/cluster.git"
       targetRevision: migration/nixos-cluster
       path: migration/volumes
-    - repoURL: "https://github.com/SP0Fs/cluster.git"
-      targetRevision: migration/nixos-cluster
-      path: apps/mongodb/resources
-      directory:
-        include: "volume.yaml"
   destination:
     server: "https://kubernetes.default.svc"
     namespace: argo-cd

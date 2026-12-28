@@ -25,6 +25,13 @@ spec:
       containers:
         - name: mongodb
           image: mongo:6
+          # The limit also caps the WiredTiger cache (otherwise half of the node's RAM).
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 768Mi
           ports:
             - containerPort: 27017
           envFrom:
