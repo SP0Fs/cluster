@@ -7,6 +7,8 @@ operator:
   # One at a time (chart default: 10): scans unpack whole images, and etcd shares
   # the disk.
   scanJobsConcurrentLimit: 1
+  # Weekly (chart default: 24h), for the same reason. New images are scanned right away.
+  scannerReportTTL: 168h
   # Scan jobs ask one in-cluster Trivy server (StatefulSet trivy-server, PVC on
   # the default StorageClass) instead of each job downloading the CVE database.
   builtInTrivyServer: true
