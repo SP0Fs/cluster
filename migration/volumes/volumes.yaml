@@ -10,20 +10,6 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: matter
-  annotations:
-    argocd.argoproj.io/sync-options: Prune=false
----
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: openthread
-  annotations:
-    argocd.argoproj.io/sync-options: Prune=false
----
-apiVersion: v1
-kind: Namespace
-metadata:
   name: zigbee2mqtt
   annotations:
     argocd.argoproj.io/sync-options: Prune=false
@@ -83,19 +69,4 @@ spec:
   resources:
     requests:
       storage: 10Gi
-  storageClassName: longhorn-marc
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: mosquitto
-  namespace: mosquitto
-  annotations:
-    argocd.argoproj.io/sync-options: Prune=false
-spec:
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 1Gi
   storageClassName: longhorn-marc

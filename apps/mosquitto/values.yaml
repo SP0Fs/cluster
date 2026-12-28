@@ -3,12 +3,6 @@ persistence:
   storageClass: longhorn-marc
   size: 1Gi
 
-# The mosquitto user of the image; a new Longhorn volume belongs to root.
-securityContext:
-  runAsUser: 1883
-  runAsGroup: 1883
-  fsGroup: 1883
-
 nodeSelector:
   topology.kubernetes.io/zone: marc
 
