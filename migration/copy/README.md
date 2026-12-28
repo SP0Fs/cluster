@@ -5,7 +5,7 @@ Trial copy on 2026-12-28: every file, row count and base backup matched.
 
 1. `helpers.sh`: idle `migration-copy` pods on the new cluster that mount the volumes.
 2. `files.sh`, `pg.sh shared|sparky`, `mongo.sh`: copy and verify. `WIPE=1` empties the
-   target volume first (`files.sh`, `mongo.sh`); `pg.sh` refuses an existing target.
+   target volume first; without it a filled target is refused.
 3. Remove the helper pods before the apps start.
 
 Run them one at a time: in parallel they saturate a WLAN link and streams get cut off.
