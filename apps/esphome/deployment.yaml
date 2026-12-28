@@ -16,9 +16,12 @@ spec:
       labels:
         app.kubernetes.io/name: esphome
     spec:
-      # Same node as Home Assistant.
+      # Any amd64 server in this zone. Not the Raspberry Pi: compiling firmware needs
+      # far more memory than it has. Port 6052 is opened between the nodes in
+      # nixos-config (server/k3s/firewall.nix).
       nodeSelector:
-        kubernetes.io/hostname: fujitsu-esprimo
+        kubernetes.io/arch: amd64
+        topology.kubernetes.io/zone: marc
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       containers:
