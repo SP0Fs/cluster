@@ -12,7 +12,8 @@ them fails.
 | `rpi3b-marc` (192.168.178.37) | Raspberry Pi 3B+, 1 GB | etcd only | third vote, see [pi/](pi/README.md) |
 
 All three carry `topology.kubernetes.io/zone=marc`. `c-nuc7` in the other network
-(zone `chris`) is a [cluster of its own](nuc/README.md).
+(zone `chris`) is a [cluster of its own](nuc/README.md) for now
+and joins later; its services are prepared and start with it.
 
 Home Assistant, OpenThread and Matter are pinned to `fujitsu-esprimo`: the last two
 need the Thread radio there. They don't move when that node fails.
@@ -59,7 +60,7 @@ Longhorn keeps two copies of each volume, one on `fujitsu-esprimo` and one on `h
 |---|---|
 | `longhorn-marc` (default) | Everything that stays in this network |
 | `longhorn` | Paperless and SparkyFitness files: not tied to a zone |
-| `longhorn-chris` | Reserved for a node in the other network |
+| `longhorn-chris` | Prepared for c-nuc7 in the other network |
 
 Two copies protect against a broken disk, not against deleted data. There are no
 automatic backups yet (see [TODO](TODO.md)).

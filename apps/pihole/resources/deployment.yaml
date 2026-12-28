@@ -1,4 +1,4 @@
-# Pi-hole of the marc network. The chris one runs on c-nuc7's own cluster (nuc/).
+# Pi-hole of the marc network. The chris one: daemonset-chris.yaml.
 # The API server copies topology.kubernetes.io/zone from the node onto the pod
 # (PodTopologyLabelsAdmission); the Service selects on it.
 apiVersion: apps/v1

@@ -12,4 +12,18 @@ by Argo CD. Docker on the same host (Immich, Portainer, ...) is independent.
   `/var/lib/rancher/k3s.old-agent` and `/var/lib/kubelet.old-agent`. The old
   control plane is gone, so `rollback` no longer works.
 
-Change something: `kubectl --context nuc apply -f nuc/pihole.yaml`.
+## Joining the main cluster
+
+Planned. With the label `topology.kubernetes.io/zone=chris` the node gets its
+services by itself: the Pi-hole (`apps/pihole/resources/daemonset-chris.yaml`), its
+address 192.168.179.8 (MetalLB pool `chris-local`) and the StorageClass
+`longhorn-chris`.
+
+- **Stop the Pi-hole of the standalone cluster first**, both use the same address
+  and the same directory.
+- **Keep `/mnt/pihole`**, or copy it back before the node joins. Otherwise the
+  Pi-hole starts with empty settings.
+
+## Change something
+
+`kubectl --context nuc apply -f nuc/pihole.yaml`.

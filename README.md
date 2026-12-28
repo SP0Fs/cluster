@@ -7,7 +7,7 @@ cluster in step with this repository.
 applications/   One Argo CD Application per component; root-application.yaml finds them
 apps/           Workloads (Home Assistant, Paperless, Pi-hole, ...)
 infra/          What the workloads need (network, storage, certificates, ...)
-nuc/            c-nuc7: a separate one-node cluster, not managed by Argo CD
+nuc/            c-nuc7: for now a separate one-node cluster, joins later
 pi/             rpi3b-marc, the small third node
 docs/           Plans and research, a record of their time
 archive/        Retired apps, not deployed
